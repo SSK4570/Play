@@ -1,198 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#000000">
-
-    <!-- Top toolbar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/bgToolbar"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp">
-
-        <ImageButton
-            android:id="@+id/btnBackToolbar"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_arrow_back"
-            android:tint="@color/colorPrimary"
-            android:background="?attr/selectableItemBackgroundBorderless" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="ADD PROVIDER"
-            android:textColor="@color/textSecondary"
-            android:textSize="13sp"
-            android:letterSpacing="0.1"
-            android:paddingStart="8dp" />
-
-        <ImageButton
-            android:id="@+id/btnHelp"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_help"
-            android:tint="@color/iconTint"
-            android:background="?attr/selectableItemBackgroundBorderless" />
-
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bgDark">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="16dp" android:background="@color/bgToolbar">
+        <ImageButton android:id="@+id/btnBack" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_arrow_back" android:tint="@color/textPrimary" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Back"/>
+        <ImageButton android:id="@+id/btnBackToolbar" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:background="@android:color/transparent"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ADD PLAYLIST" android:textColor="@color/textPrimary" android:textSize="13sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.12" android:paddingStart="10dp"/>
+        <ImageButton android:id="@+id/btnHelp" android:layout_width="42dp" android:layout_height="42dp" android:src="@drawable/ic_help" android:tint="@color/iconTint" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Help"/>
     </LinearLayout>
-
-    <!-- Background dim layer -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="#88000000" />
-
-        <!-- Provider choice card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            android:background="@drawable/bg_dialog_red"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp">
-
-            <!-- Header: back arrow + title -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="#1A0000"
-                android:paddingStart="4dp"
-                android:paddingEnd="16dp">
-
-                <ImageButton
-                    android:id="@+id/btnBack"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:src="@drawable/ic_arrow_back"
-                    android:tint="@color/colorPrimary"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Back" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Add provider"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:paddingStart="4dp" />
-
-            </LinearLayout>
-
-            <!-- Divider -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#2A0000" />
-
-            <!-- Note text -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/note_provider"
-                android:textColor="@color/textPrimary"
-                android:textSize="13sp"
-                android:gravity="center"
-                android:lineSpacingMultiplier="1.4"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="16dp"
-                android:paddingBottom="16dp" />
-
-            <!-- Playlist URL -->
-            <LinearLayout
-                android:id="@+id/optPlaylistUrl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="16dp"
-                android:background="@drawable/bg_provider_option_selected"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:layout_marginBottom="2dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_file"
-                    android:tint="@color/textPrimary" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Playlist"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="http://some.host/some.m3u8 (m3u/m3u8...)"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="11sp" />
-
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp" android:gravity="center_horizontal">
+            <FrameLayout android:layout_width="82dp" android:layout_height="82dp" android:background="@drawable/bg_icon_tile" android:layout_marginTop="30dp">
+                <ImageView android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="center" android:src="@drawable/ic_tv" android:tint="#FFFFFF"/>
+            </FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Connect your playlist" android:textColor="@color/textPrimary" android:textSize="24sp" android:fontFamily="sans-serif-black" android:layout_marginTop="20dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add a playlist from a URL or choose an M3U file stored on your device." android:textColor="@color/textSecondary" android:textSize="13sp" android:gravity="center" android:lineSpacingExtra="3dp" android:layout_marginTop="8dp" android:layout_marginBottom="24dp"/>
+            <LinearLayout android:id="@+id/optPlaylistUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp" android:background="@drawable/bg_main_hero" android:foreground="?attr/selectableItemBackground" android:layout_marginBottom="12dp">
+                <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_icon_tile"><ImageView android:layout_width="25dp" android:layout_height="25dp" android:layout_gravity="center" android:src="@drawable/ic_file" android:tint="#FFFFFF"/></FrameLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="15dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Playlist URL" android:textColor="@color/textPrimary" android:textSize="16sp" android:fontFamily="sans-serif-bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Connect an M3U / M3U8 link" android:textColor="@color/textSecondary" android:textSize="12sp" android:layout_marginTop="4dp"/>
                 </LinearLayout>
-
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:tint="@color/colorPrimary"/>
             </LinearLayout>
-
-            <!-- Playlist from file -->
-            <LinearLayout
-                android:id="@+id/optPlaylistFile"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="16dp"
-                android:background="?attr/selectableItemBackground"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:layout_marginBottom="16dp"
-                android:layout_marginTop="2dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_attach"
-                    android:tint="@color/textPrimary" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Playlist from file"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:paddingStart="16dp" />
-
+            <LinearLayout android:id="@+id/optPlaylistFile" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp" android:background="@drawable/bg_surface_premium" android:foreground="?attr/selectableItemBackground">
+                <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_surface_soft"><ImageView android:layout_width="25dp" android:layout_height="25dp" android:layout_gravity="center" android:src="@drawable/ic_attach" android:tint="@color/iconTintActive"/></FrameLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="15dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Choose a file" android:textColor="@color/textPrimary" android:textSize="16sp" android:fontFamily="sans-serif-bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Browse M3U / M3U8 on your device" android:textColor="@color/textSecondary" android:textSize="12sp" android:layout_marginTop="4dp"/>
+                </LinearLayout>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:tint="@color/iconTint"/>
             </LinearLayout>
-
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Use playlists and streams that you are authorized to access." android:textColor="#727D8F" android:textSize="11sp" android:gravity="center" android:layout_marginTop="28dp"/>
         </LinearLayout>
-
-    </FrameLayout>
-
+    </ScrollView>
 </LinearLayout>

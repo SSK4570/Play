@@ -12,8 +12,8 @@
         android:gravity="center">
 
         <ImageView
-            android:layout_width="100dp"
-            android:layout_height="100dp"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
             android:src="@drawable/ic_tv"
             android:tint="@color/colorPrimary" />
 
@@ -22,18 +22,18 @@
             android:layout_height="wrap_content"
             android:text="NEX PLAYER+"
             android:textColor="@color/textPrimary"
-            android:textSize="28sp"
+            android:textSize="30sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-condensed"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.18"
             android:layout_marginTop="16dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="IPTV &amp; Live Streaming"
+            android:text="YOUR ENTERTAINMENT HUB"
             android:textColor="@color/colorPrimary"
-            android:textSize="13sp"
+            android:textSize="10sp"
             android:layout_marginTop="4dp" />
 
     </LinearLayout>
