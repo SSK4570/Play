@@ -3,13 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bgDark">
+    android:background="#000000">
 
     <!-- TV Toolbar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="@color/bgToolbar"
+        android:background="#0A0000"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="24dp"
@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="NEX PLAYER+"
-            android:textColor="@color/textPrimary"
+            android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="0.1"/>
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="LIVE TV"
-            android:textColor="@color/colorPrimary"
+            android:textColor="#CC0000"
             android:textSize="13sp"
             android:fontFamily="sans-serif-medium"/>
 
@@ -55,7 +55,7 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/ic_chevron_right"
-            android:tint="@color/colorPrimary"
+            android:tint="#CC0000"
             android:rotation="180"/>
 
         <TextView
@@ -63,7 +63,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/colorPrimary"
+            android:textColor="#CC0000"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
             android:paddingStart="12dp"/>
@@ -76,7 +76,7 @@
         android:layout_height="3dp"
         style="?android:attr/progressBarStyleHorizontal"
         android:indeterminate="true"
-        android:indeterminateTint="@color/colorPrimary"
+        android:indeterminateTint="#CC0000"
         android:visibility="gone"/>
 
     <FrameLayout

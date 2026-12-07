@@ -1,209 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bgDark">
-
-    <!-- Toolbar: exactly like image 2 -->
-    <!-- Search | [RED TV TAB] | ........spacer........ | SETTINGS | POWER -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/bgToolbar"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp">
-
-        <!-- Search icon - white -->
-        <ImageButton
-            android:id="@+id/btnSearch"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:src="@drawable/ic_search"
-            android:tint="#FFFFFF"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Search"/>
-
-        <!-- Active red TV tab (matches image 2 exactly) -->
-        <FrameLayout
-            android:id="@+id/btnLiveTab"
-            android:layout_width="56dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_tab_active"
-            android:layout_marginStart="2dp">
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_tv"
-                android:tint="#FFFFFF"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#090B11">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="68dp" android:background="#0D1018" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
+        <ImageButton android:id="@+id/btnSearch" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_search" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="12dp" android:contentDescription="Search"/>
+        <FrameLayout android:id="@+id/btnLiveTab" android:layout_width="60dp" android:layout_height="44dp" android:layout_marginStart="10dp" android:background="@drawable/bg_premium_pill">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_tv" android:tint="#FFFFFF"/>
         </FrameLayout>
-
-        <!-- Spacer fills middle -->
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1"/>
-
-        <!-- Settings - white -->
-        <ImageButton
-            android:id="@+id/btnSettings"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:src="@drawable/ic_settings"
-            android:tint="#FFFFFF"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Settings"/>
-
-        <!-- Power - white -->
-        <ImageButton
-            android:id="@+id/btnPower"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:src="@drawable/ic_power"
-            android:tint="#FFFFFF"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Exit"/>
-
-    </LinearLayout>
-
-    <!-- Category breadcrumb with ← back arrow (red) -->
-    <LinearLayout
-        android:id="@+id/tvCategoryHeader"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_surface_soft"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="8dp"
-        android:paddingEnd="12dp"
-        android:visibility="gone"
-        android:foreground="?attr/selectableItemBackground">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:src="@drawable/ic_chevron_right"
-            android:tint="#CC0000"
-            android:rotation="180"/>
-
-        <TextView
-            android:id="@+id/tvCategoryHeaderText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="@color/colorPrimary"
-            android:textSize="13sp"
-            android:fontFamily="sans-serif-medium"
-            android:paddingStart="8dp"
-            android:ellipsize="end"
-            android:maxLines="1"/>
-
-    </LinearLayout>
-
-    <!-- Search bar (hidden by default) -->
-    <LinearLayout
-        android:id="@+id/searchBar"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@drawable/bg_surface_premium"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:visibility="gone">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:src="@drawable/ic_search"
-            android:tint="#888888"/>
-
-        <EditText
-            android:id="@+id/etSearch"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:hint="Search channels..."
-            android:textColorHint="#444444"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:background="@android:color/transparent"
-            android:paddingStart="10dp"
-            android:imeOptions="actionSearch"
-            android:inputType="text"/>
-
-    </LinearLayout>
-
-    <!-- Loading bar -->
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:indeterminate="true"
-        android:indeterminateTint="@color/colorPrimary"
-        android:visibility="gone"/>
-
-    <!-- Main content -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvGroups"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingTop="10dp"
-            android:paddingBottom="16dp"
-            android:scrollbars="none"/>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvChannels"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone"
-            android:clipToPadding="false"
-            android:paddingTop="10dp"
-            android:paddingBottom="16dp"
-            android:scrollbars="none"/>
-
-        <LinearLayout
-            android:id="@+id/emptyState"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@drawable/ic_tv"
-                android:tint="#2A2A2A"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="No channels found"
-                android:textColor="#444444"
-                android:textSize="16sp"
-                android:layout_marginTop="14dp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Add a provider in Settings"
-                android:textColor="#333333"
-                android:textSize="13sp"
-                android:layout_marginTop="6dp"/>
-
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="14dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIVE TV" android:textColor="#FFFFFF" android:textSize="15sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.08"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="YOUR CHANNEL LIBRARY" android:textColor="#858D9E" android:textSize="9sp" android:letterSpacing="0.16"/>
         </LinearLayout>
-
+        <ImageButton android:id="@+id/btnSettings" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_settings" android:tint="#FFFFFF" android:background="?attr/selectableItemBackgroundBorderless" android:padding="10dp" android:contentDescription="Settings"/>
+        <ImageButton android:id="@+id/btnPower" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_power" android:tint="#FFFFFF" android:background="?attr/selectableItemBackgroundBorderless" android:padding="10dp" android:contentDescription="Exit"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/tvCategoryHeader" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="12dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_premium_card" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp" android:visibility="gone" android:foreground="?attr/selectableItemBackground">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:tint="#F05B78" android:rotation="180"/>
+        <TextView android:id="@+id/tvCategoryHeaderText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#F06A83" android:textSize="14sp" android:fontFamily="sans-serif-bold" android:paddingStart="10dp" android:ellipsize="end" android:maxLines="1"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/searchBar" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_premium_card" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:visibility="gone">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_search" android:tint="#8992A4"/>
+        <EditText android:id="@+id/etSearch" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:hint="Search channels..." android:textColorHint="#7B8392" android:textColor="#FFFFFF" android:textSize="14sp" android:background="@android:color/transparent" android:paddingStart="12dp" android:imeOptions="actionSearch" android:inputType="text"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progressBar" android:layout_width="match_parent" android:layout_height="2dp" style="?android:attr/progressBarStyleHorizontal" android:indeterminate="true" android:indeterminateTint="#E83D5B" android:visibility="gone"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvGroups" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingTop="6dp" android:paddingBottom="16dp" android:scrollbars="none"/>
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvChannels" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:clipToPadding="false" android:paddingTop="4dp" android:paddingBottom="16dp" android:scrollbars="none"/>
+        <LinearLayout android:id="@+id/emptyState" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:visibility="gone">
+            <FrameLayout android:layout_width="88dp" android:layout_height="88dp" android:background="@drawable/bg_premium_icon"><ImageView android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="center" android:src="@drawable/ic_tv" android:tint="#FFFFFF"/></FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="No channels found" android:textColor="#F3F4F8" android:textSize="18sp" android:fontFamily="sans-serif-bold" android:layout_marginTop="18dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Add a playlist to start watching" android:textColor="#8D94A4" android:textSize="13sp" android:layout_marginTop="7dp"/>
+        </LinearLayout>
     </FrameLayout>
-
 </LinearLayout>

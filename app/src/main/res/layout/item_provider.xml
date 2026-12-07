@@ -6,10 +6,10 @@
     android:gravity="center_vertical"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"
-    android:paddingTop="15dp"
-    android:paddingBottom="15dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
     android:foreground="?attr/selectableItemBackground"
-    android:background="@color/bgCard">
+    android:background="#161616">
 
     <RadioButton
         android:id="@+id/rbActive"
@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:clickable="false"
         android:focusable="false"
-        android:buttonTint="@color/colorPrimary"/>
+        android:buttonTint="#CC0000"/>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -31,7 +31,7 @@
             android:id="@+id/tvProviderName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/textPrimary"
+            android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
             android:ellipsize="end"
@@ -42,7 +42,7 @@
             android:id="@+id/tvProviderUrl"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/textSecondary"
+            android:textColor="#888888"
             android:textSize="11sp"
             android:ellipsize="end"
             android:maxLines="1"

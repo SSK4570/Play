@@ -1,29 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#F04458</color>
-    <color name="colorPrimaryDark">#A91F36</color>
-    <color name="colorPrimaryVariant">#FF6475</color>
-    <color name="colorAccent">#FF6475</color>
-    <color name="bgDark">#090B10</color>
-    <color name="bgCard">#151922</color>
-    <color name="bgDialog">#171B25</color>
-    <color name="bgDialogDark">#0D1017</color>
-    <color name="bgToolbar">#0C0F16</color>
-    <color name="bgSelected">#A9273D</color>
-    <color name="bgCategoryHeader">#171B25</color>
-    <color name="bgCategoryHeaderText">#FF6475</color>
-    <color name="textPrimary">#F7F8FC</color>
-    <color name="textSecondary">#9AA3B2</color>
-    <color name="textHint">#626B7B</color>
-    <color name="textRed">#FF6475</color>
+    <!-- Primary Red -->
+    <color name="colorPrimary">#CC0000</color>
+    <color name="colorPrimaryDark">#880000</color>
+    <color name="colorPrimaryVariant">#FF1A1A</color>
+    <color name="colorAccent">#FF3333</color>
+
+    <!-- Backgrounds — pure black base -->
+    <color name="bgDark">#000000</color>
+    <color name="bgCard">#111111</color>
+    <color name="bgDialog">#1A0000</color>
+    <color name="bgDialogDark">#0D0000</color>
+    <color name="bgToolbar">#0D0000</color>
+    <color name="bgSelected">#CC0000</color>
+    <color name="bgCategoryHeader">#1A0000</color>
+    <color name="bgCategoryHeaderText">#CC0000</color>
+
+    <!-- Text -->
+    <color name="textPrimary">#FFFFFF</color>
+    <color name="textSecondary">#999999</color>
+    <color name="textHint">#555555</color>
+    <color name="textRed">#FF4444</color>
+
+    <!-- Player -->
     <color name="playerBg">#000000</color>
-    <color name="playerControls">#CC090B10</color>
-    <color name="progressBar">#F04458</color>
-    <color name="statusLive">#38D996</color>
-    <color name="statusHD">#F04458</color>
-    <color name="divider">#252B38</color>
-    <color name="iconTint">#AAB2C0</color>
+    <color name="playerControls">#CC000099</color>
+    <color name="progressBar">#CC0000</color>
+
+    <!-- Status -->
+    <color name="statusLive">#00CC44</color>
+    <color name="statusHD">#CC0000</color>
+
+    <!-- Misc -->
+    <color name="divider">#1E1E1E</color>
+    <color name="iconTint">#CCCCCC</color>
     <color name="iconTintActive">#FFFFFF</color>
-    <color name="ripple">#33F04458</color>
-    <color name="tagBg">#202633</color>
+    <color name="ripple">#33CC0000</color>
+    <color name="tagBg">#1A1A1A</color>
 </resources>

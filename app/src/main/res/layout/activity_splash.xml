@@ -1,48 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bgDark">
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:orientation="vertical"
-        android:gravity="center">
-
-        <ImageView
-            android:layout_width="88dp"
-            android:layout_height="88dp"
-            android:src="@drawable/ic_tv"
-            android:tint="@color/colorPrimary" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="NEX PLAYER+"
-            android:textColor="@color/textPrimary"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:fontFamily="sans-serif-condensed"
-            android:letterSpacing="0.18"
-            android:layout_marginTop="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="YOUR ENTERTAINMENT HUB"
-            android:textColor="@color/colorPrimary"
-            android:textSize="10sp"
-            android:layout_marginTop="4dp" />
-
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#090B11">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center">
+        <FrameLayout android:layout_width="116dp" android:layout_height="116dp" android:background="@drawable/bg_premium_hero">
+            <ImageView android:layout_width="62dp" android:layout_height="62dp" android:layout_gravity="center" android:src="@drawable/ic_tv" android:tint="#FFFFFF"/>
+        </FrameLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="NEX PLAYER+" android:textColor="#FFFFFF" android:textSize="30sp" android:fontFamily="sans-serif-black" android:letterSpacing="0.02" android:layout_marginTop="22dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="YOUR ENTERTAINMENT HUB" android:textColor="#F06A83" android:textSize="11sp" android:letterSpacing="0.22" android:layout_marginTop="7dp"/>
     </LinearLayout>
-
-    <ProgressBar
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="80dp"
-        android:indeterminateTint="@color/colorPrimary" />
-
+    <ProgressBar android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="72dp" android:indeterminateTint="#E83D5B"/>
 </FrameLayout>

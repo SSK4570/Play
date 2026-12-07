@@ -4,13 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bgDark">
+    android:background="#000000">
 
     <!-- Toolbar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="58dp"
-        android:background="@color/bgToolbar"
+        android:background="#0D0000"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="4dp"
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Settings"
-            android:textColor="@color/textPrimary"
+            android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold"
             android:paddingStart="8dp"/>
@@ -53,7 +53,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="PROVIDER"
-                android:textColor="@color/colorPrimary"
+                android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
                 android:fontFamily="sans-serif-medium"
@@ -67,8 +67,8 @@
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="6dp"
-                app:cardBackgroundColor="@color/bgCard"
-                app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="#161616"
+                app:cardCornerRadius="10dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
@@ -81,7 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="No providers added yet"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="#666666"
                         android:textSize="13sp"
                         android:padding="16dp"
                         android:visibility="gone"/>
@@ -98,7 +98,7 @@
                         android:layout_height="52dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:background="@drawable/bg_primary_pill"
+                        android:background="@color/colorPrimary"
                         android:foreground="?attr/selectableItemBackground"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp">
@@ -113,7 +113,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="ADD PROVIDER"
-                            android:textColor="@color/textPrimary"
+                            android:textColor="#FFFFFF"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.05"
@@ -128,7 +128,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="VISUAL STYLE"
-                android:textColor="@color/colorPrimary"
+                android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
                 android:fontFamily="sans-serif-medium"
@@ -142,8 +142,8 @@
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="6dp"
-                app:cardBackgroundColor="@color/bgCard"
-                app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="#161616"
+                app:cardCornerRadius="10dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
@@ -173,7 +173,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Theme"
-                            android:textColor="@color/textPrimary"
+                            android:textColor="#FFFFFF"
                             android:textSize="15sp"/>
 
                         <TextView
@@ -181,7 +181,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Dark &amp; Red"
-                            android:textColor="@color/colorPrimary"
+                            android:textColor="#CC0000"
                             android:textSize="12sp"/>
                     </LinearLayout>
 
@@ -198,7 +198,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="PLAYER"
-                android:textColor="@color/colorPrimary"
+                android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
                 android:fontFamily="sans-serif-medium"
@@ -212,8 +212,8 @@
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="6dp"
-                app:cardBackgroundColor="@color/bgCard"
-                app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="#161616"
+                app:cardCornerRadius="10dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
@@ -249,7 +249,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Stream Quality"
-                                android:textColor="@color/textPrimary"
+                                android:textColor="#FFFFFF"
                                 android:textSize="15sp"/>
 
                             <TextView
@@ -257,7 +257,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="High"
-                                android:textColor="@color/colorPrimary"
+                                android:textColor="#CC0000"
                                 android:textSize="12sp"/>
                         </LinearLayout>
 
@@ -297,14 +297,14 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Auto Reload Playlist"
-                                android:textColor="@color/textPrimary"
+                                android:textColor="#FFFFFF"
                                 android:textSize="15sp"/>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Reload on every app open"
-                                android:textColor="@color/textSecondary"
+                                android:textColor="#666666"
                                 android:textSize="12sp"/>
                         </LinearLayout>
 
@@ -325,7 +325,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="EPG TELEGUIDE"
-                android:textColor="@color/colorPrimary"
+                android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
                 android:fontFamily="sans-serif-medium"
@@ -339,8 +339,8 @@
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="6dp"
-                app:cardBackgroundColor="@color/bgCard"
-                app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="#161616"
+                app:cardCornerRadius="10dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
@@ -368,14 +368,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="EPG in Player"
-                            android:textColor="@color/textPrimary"
+                            android:textColor="#FFFFFF"
                             android:textSize="15sp"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Show now/next guide bar in player"
-                            android:textColor="@color/textSecondary"
+                            android:textColor="#666666"
                             android:textSize="12sp"/>
                     </LinearLayout>
 
@@ -394,7 +394,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="ABOUT"
-                android:textColor="@color/colorPrimary"
+                android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
                 android:fontFamily="sans-serif-medium"
@@ -407,8 +407,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
-                app:cardBackgroundColor="@color/bgCard"
-                app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="#161616"
+                app:cardCornerRadius="10dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
@@ -421,7 +421,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="NEX PLAYER+"
-                        android:textColor="@color/textPrimary"
+                        android:textColor="#FFFFFF"
                         android:textSize="16sp"
                         android:textStyle="bold"/>
 
@@ -430,7 +430,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="v1.0.0"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="#666666"
                         android:textSize="13sp"
                         android:layout_marginTop="2dp"/>
 

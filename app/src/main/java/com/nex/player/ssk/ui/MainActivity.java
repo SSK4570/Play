@@ -47,6 +47,8 @@ public class MainActivity extends AppCompatActivity {
         View.OnClickListener cl = v -> handleLiveStream();
         center.setOnClickListener(cl);
         label.setOnClickListener(cl);
+        View explore = findViewById(R.id.btnExploreChannels);
+        if (explore != null) explore.setOnClickListener(cl);
     }
 
     private void setupBottomButtons() {
@@ -56,8 +58,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleLiveStream() {
+        // Explore Channels: open the provider setup directly when no playlist exists.
         if (!AppPrefs.get(this).hasProviders()) {
-            showNoProviderDialog();
+            startActivity(new Intent(this, AddProviderActivity.class));
         } else {
             openChannelList(false);
         }

@@ -1,0 +1,13 @@
+NEX PLAYER+ PREMIUM UI UPDATE
+
+Updated screens:
+- Home: refined NEX PLAYER+ toolbar, premium welcome headline, Live TV hero card, Explore Channels CTA, quick-access cards.
+- Explore Channels flow: CTA, Live TV icon and title all use the same action. If no provider/playlist exists, Add Provider opens directly. If a provider exists, the channel library opens.
+- Add Provider: redesigned URL and local-file import cards.
+- Channel categories: larger premium cards, cleaner icon tiles, refined counts and spacing.
+- Channel list: updated toolbar, breadcrumb/search surfaces and channel cards.
+- Splash: minimal dark premium brand screen.
+
+The underlying playlist parsing, provider storage, channel grouping, EPG and playback code has not been intentionally changed.
+
+Validation: all 67 Android XML resource files parsed successfully. A Gradle build could not be run because gradle/wrapper/gradle-wrapper.jar is missing from the supplied project.

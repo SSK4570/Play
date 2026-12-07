@@ -41,7 +41,8 @@ public class AddProviderActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_provider);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        View btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
         View btnBackToolbar = findViewById(R.id.btnBackToolbar);
         if (btnBackToolbar != null) btnBackToolbar.setOnClickListener(v -> finish());
 
