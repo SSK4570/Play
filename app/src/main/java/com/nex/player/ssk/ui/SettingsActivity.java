@@ -42,13 +42,15 @@ public class SettingsActivity extends AppCompatActivity {
         setupPlayerSection();
         setupEpgSection();
         setupAbout();
+        ThemeManager.applySettings(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        ThemeManager.applySystemBars(this);
+        ThemeManager.applySettings(this);
         setupProviderSection();
+        updateThemeSubtitle();
     }
 
     private void setupToolbar() {
@@ -224,7 +226,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void applyThemeAccent(String theme) {
         // Persisted palette is read immediately by the home screen when this screen closes.
-        ThemeManager.applySystemBars(this);
+        ThemeManager.applySettings(this);
         Toast.makeText(this, "Theme applied", Toast.LENGTH_SHORT).show();
     }
 

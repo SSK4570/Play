@@ -14,11 +14,23 @@ android {
         versionName "1.0.0"
     }
 
+    signingConfigs {
+        release {
+            def ks = System.getenv('RELEASE_KEYSTORE')
+            if (ks != null && !ks.isEmpty()) {
+                storeFile file(ks)
+                storePassword System.getenv('RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // No keystore - unsigned APK for GitHub distribution
+            if (System.getenv('RELEASE_KEYSTORE') != null) signingConfig signingConfigs.release
         }
         debug {
             applicationIdSuffix ".debug"

@@ -76,6 +76,42 @@ public final class ThemeManager {
         if (welcome != null) welcome.setTextColor(p.accent);
     }
 
+    /** Apply the selected palette to the Settings screen as well as system bars. */
+    public static void applySettings(Activity activity) {
+        Palette p = get(activity);
+        applySystemBars(activity);
+        View root = activity.findViewById(R.id.settingsRoot);
+        if (root != null) root.setBackgroundColor(p.background);
+        View toolbar = activity.findViewById(R.id.settingsToolbar);
+        if (toolbar != null) toolbar.setBackgroundColor(p.toolbar);
+        View themeRow = activity.findViewById(R.id.rowVisualStyle);
+        if (themeRow != null) {
+            themeRow.setBackground(rounded(p.card, 12));
+            themeRow.setForeground(activity.getDrawable(android.R.drawable.list_selector_background));
+        }
+        TextView subtitle = activity.findViewById(R.id.tvThemeSubtitle);
+        if (subtitle != null) subtitle.setTextColor(p.accent);
+        // Accent-colored section labels and setting icons follow the chosen palette.
+        if (root instanceof android.view.ViewGroup) applySettingsChildren((android.view.ViewGroup) root, p);
+    }
+
+    private static void applySettingsChildren(android.view.ViewGroup group, Palette p) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof TextView) {
+                TextView tv = (TextView) child;
+                CharSequence label = tv.getText();
+                if (label != null) {
+                    String value = label.toString().trim();
+                    if (value.equalsIgnoreCase("VISUAL STYLE") || value.equalsIgnoreCase("PLAYER")
+                            || value.equalsIgnoreCase("EPG") || value.equalsIgnoreCase("ABOUT")
+                            || value.equalsIgnoreCase("PROVIDERS")) tv.setTextColor(p.accent);
+                }
+            }
+            if (child instanceof android.view.ViewGroup) applySettingsChildren((android.view.ViewGroup) child, p);
+        }
+    }
+
     public static void applySystemBars(Activity activity) {
         Palette p = get(activity);
         activity.getWindow().setStatusBarColor(p.toolbar);
