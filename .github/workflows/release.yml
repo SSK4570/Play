@@ -2,7 +2,6 @@ name: NEX PLAYER+ Release APK
 
 on:
   workflow_dispatch:
-
   push:
     tags:
       - "v*"
@@ -12,67 +11,54 @@ permissions:
 
 jobs:
   build:
-    name: Build Android Release
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      # 2. Setup Java
-      - name: Setup JDK 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
 
-      # 3. Setup Android SDK
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-
-      # 4. Accept licenses
-      - name: Accept Android Licenses
-        run: yes | sdkmanager --licenses || true
-
-      # 5. Make Gradle executable
-      - name: Grant Gradle Permission
         run: |
-          chmod +x ./gradlew
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
 
-      # 6. Validate Gradle
-      - name: Check Gradle
-        run: ./gradlew --version
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
-      # 7. Build Release APK
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Check Android SDK
+        run: |
+          echo "SDK: $ANDROID_HOME"
+          adb version
+          ls "$ANDROID_HOME/platforms"
+
+      - name: Grant Gradle Permission
+        run: chmod +x ./gradlew
+
       - name: Build Release APK
         run: ./gradlew assembleRelease --stacktrace
 
-      # 8. Locate APK
-      - name: Find Release APK
-        run: |
-          find . -type f -name "*.apk"
-
-      # 9. Upload APK artifact
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEX-PLAYER-PLUS-Release-APK
+          name: NEX-PLAYER-PLUS-APK
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      # 10. Publish GitHub Release
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: NEX PLAYER+ ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
           generate_release_notes: true
           files: app/build/outputs/apk/release/*.apk
