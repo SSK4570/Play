@@ -10,8 +10,10 @@ android {
         applicationId "com.nex.player.ssk"
         minSdk 21
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        // GitHub Actions increments the version for every published build.
+        // Local builds fall back to versionCode 1 / versionName 1.0.0.
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
     }
 
     signingConfigs {
