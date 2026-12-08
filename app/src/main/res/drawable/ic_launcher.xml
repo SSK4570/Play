@@ -1,19 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Dark background circle -->
-    <path android:fillColor="#0D0000"
-        android:pathData="M54,54 m-54,0 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0"/>
-    <!-- Red outer ring -->
-    <path android:fillColor="#CC0000"
-        android:pathData="M54,54 m-50,0 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0 M54,54 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/>
-    <!-- N letter bold -->
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M24,30 L24,78 L32,78 L32,50 L48,78 L56,78 L56,30 L48,30 L48,58 L32,30 Z"/>
-    <!-- + symbol in red -->
-    <path android:fillColor="#FF4444"
-        android:pathData="M68,42 L68,52 L58,52 L58,58 L68,58 L68,68 L74,68 L74,58 L84,58 L84,52 L74,52 L74,42 Z"/>
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/black"/>
+    <item android:drawable="@drawable/nex_tv_logo"/>
+</layer-list>

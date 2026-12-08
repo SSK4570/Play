@@ -1,0 +1,16 @@
+NEX PLAYER+ — Home and Branding Update
+
+Changes:
+- Reworked the home toolbar branding into a stacked NEX / PLAYER+ wordmark to match the supplied home reference.
+- Kept the dark premium home layout, Live TV hero card, Explore Channels action and Quick Access cards.
+- Added the supplied silver TV + red play + Wi-Fi artwork as the Android adaptive launcher icon.
+- Replaced the generic splash icon with the supplied artwork and kept the splash duration at 2 seconds.
+- Updated adaptive and legacy launcher icon resources and the manifest launcher icon reference.
+
+Existing Explore Channels behavior:
+- If no provider/playlist is saved, opens Add Provider.
+- If a provider/playlist exists, opens the channel list.
+
+Build note:
+- XML resources were syntax-validated.
+- A Gradle build was not run because this source archive has no gradle-wrapper.jar and no system Gradle executable was available in the build environment.

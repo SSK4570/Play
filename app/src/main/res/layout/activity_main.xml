@@ -4,16 +4,17 @@
     android:background="#090B11" android:fillViewport="true" android:clipToPadding="false">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingBottom="28dp">
-        <LinearLayout android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="88dp"
+        <LinearLayout android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="112dp"
             android:gravity="center_vertical" android:paddingStart="22dp" android:paddingEnd="12dp" android:background="#0D1018">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="NEX PLAYER+" android:textColor="#FFFFFF" android:textSize="25sp" android:fontFamily="sans-serif-black" android:letterSpacing="-0.02"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="YOUR ENTERTAINMENT HUB" android:textColor="#8D94A4" android:textSize="10sp" android:letterSpacing="0.22" android:layout_marginTop="3dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="NEX" android:textColor="#FFFFFF" android:textSize="22sp" android:fontFamily="sans-serif-black" android:letterSpacing="-0.02"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PLAYER+" android:textColor="#FFFFFF" android:textSize="22sp" android:fontFamily="sans-serif-black" android:letterSpacing="-0.02" android:layout_marginTop="-3dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="YOUR ENTERTAINMENT HUB" android:textColor="#8D94A4" android:textSize="9sp" android:letterSpacing="0.22" android:layout_marginTop="3dp"/>
             </LinearLayout>
-            <ImageButton android:id="@+id/btnSearch" android:layout_width="46dp" android:layout_height="46dp" android:src="@drawable/ic_search" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="12dp" android:contentDescription="Search"/>
-            <ImageButton android:id="@+id/btnLiveStream" android:layout_width="46dp" android:layout_height="46dp" android:layout_marginStart="8dp" android:src="@drawable/ic_tv" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Live TV"/>
-            <ImageButton android:id="@+id/btnSettings" android:layout_width="46dp" android:layout_height="46dp" android:layout_marginStart="8dp" android:src="@drawable/ic_settings" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Settings"/>
-            <ImageButton android:id="@+id/btnPower" android:layout_width="46dp" android:layout_height="46dp" android:layout_marginStart="8dp" android:src="@drawable/ic_power" android:tint="#AEB4C2" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Exit"/>
+            <ImageButton android:id="@+id/btnSearch" android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_search" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="12dp" android:contentDescription="Search"/>
+            <ImageButton android:id="@+id/btnLiveStream" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@drawable/ic_tv" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Live TV"/>
+            <ImageButton android:id="@+id/btnSettings" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@drawable/ic_settings" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Settings"/>
+            <ImageButton android:id="@+id/btnPower" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@drawable/ic_power" android:tint="#AEB4C2" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Exit"/>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="22dp" android:paddingEnd="22dp" android:paddingTop="28dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WELCOME BACK" android:textColor="#F06A83" android:textSize="12sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.24"/>
