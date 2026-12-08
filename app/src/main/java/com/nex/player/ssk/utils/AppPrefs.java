@@ -57,6 +57,8 @@ public class AppPrefs {
         provider.setId(System.currentTimeMillis());
         list.add(provider);
         saveProviders(list);
+        // Newly added playlists become the current provider automatically.
+        setActiveProviderId(provider.getId());
     }
 
     public void removeProvider(long id) {
@@ -79,6 +81,7 @@ public class AppPrefs {
 
     public Provider getActiveProvider() {
         long id = getActiveProviderId();
+        if (id == -2) return null; // Explicitly deactivated: do not silently select another playlist.
         if (id == -1) {
             List<Provider> list = getProviders();
             return list.isEmpty() ? null : list.get(0);

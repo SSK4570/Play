@@ -108,6 +108,17 @@ public final class ThemeManager {
                             || value.equalsIgnoreCase("PROVIDERS")) tv.setTextColor(p.accent);
                 }
             }
+            if (child instanceof android.widget.Switch) {
+                android.widget.Switch sw = (android.widget.Switch) child;
+                android.content.res.ColorStateList thumb = new android.content.res.ColorStateList(
+                        new int[][] { new int[] { android.R.attr.state_checked }, new int[] {} },
+                        new int[] { p.accent, 0xFF777777 });
+                android.content.res.ColorStateList track = new android.content.res.ColorStateList(
+                        new int[][] { new int[] { android.R.attr.state_checked }, new int[] {} },
+                        new int[] { ColorUtils.setAlphaComponent(p.accent, 110), 0xFF444444 });
+                sw.setThumbTintList(thumb);
+                sw.setTrackTintList(track);
+            }
             if (child instanceof android.view.ViewGroup) applySettingsChildren((android.view.ViewGroup) child, p);
         }
     }

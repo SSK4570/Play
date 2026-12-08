@@ -131,7 +131,13 @@ public class SettingsActivity extends AppCompatActivity {
                     .setMessage("Delete \"" + provider.getName() + "\"?")
                     .setPositiveButton("Delete", (d, w) -> {
                         ChannelCache.clear(this, provider.getId());
-                        AppPrefs.get(this).removeProvider(provider.getId());
+                        AppPrefs prefs = AppPrefs.get(this);
+                        boolean wasActive = prefs.getActiveProviderId() == provider.getId();
+                        prefs.removeProvider(provider.getId());
+                        if (wasActive) {
+                            List<Provider> remaining = prefs.getProviders();
+                            prefs.setActiveProviderId(remaining.isEmpty() ? -2L : remaining.get(0).getId());
+                        }
                         setupProviderSection();
                     })
                     .setNegativeButton("Cancel", null)
@@ -232,42 +238,11 @@ public class SettingsActivity extends AppCompatActivity {
 
     // ── Player ──────────────────────────────────────────────────────────────
     private void setupPlayerSection() {
-        // Quality row
-        updateQualitySubtitle();
-        findViewById(R.id.rowPlayerQuality).setOnClickListener(v -> showQualityDialog());
-
         // Auto reload
         Switch swReload = findViewById(R.id.swAutoReload);
         swReload.setChecked(AppPrefs.get(this).isAutoReload());
         swReload.setOnCheckedChangeListener((b, checked) ->
                 AppPrefs.get(this).setAutoReload(checked));
-    }
-
-    private void updateQualitySubtitle() {
-        TextView sub = findViewById(R.id.tvQualitySubtitle);
-        switch (AppPrefs.get(this).getPlayerQuality()) {
-            case AppPrefs.QUALITY_LOW:    sub.setText("Low");    break;
-            case AppPrefs.QUALITY_MEDIUM: sub.setText("Medium"); break;
-            case AppPrefs.QUALITY_HIGH:   sub.setText("High");   break;
-        }
-    }
-
-    private void showQualityDialog() {
-        String[] labels = {"Low", "Medium", "High"};
-        String[] keys   = {AppPrefs.QUALITY_LOW, AppPrefs.QUALITY_MEDIUM, AppPrefs.QUALITY_HIGH};
-        String current  = AppPrefs.get(this).getPlayerQuality();
-        int checked = 2;
-        for (int i = 0; i < keys.length; i++) if (keys[i].equals(current)) { checked = i; break; }
-
-        new AlertDialog.Builder(this, R.style.NexAlertDialog)
-                .setTitle("Stream Quality")
-                .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    AppPrefs.get(this).setPlayerQuality(keys[which]);
-                    updateQualitySubtitle();
-                    d.dismiss();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
     }
 
     // ── EPG ─────────────────────────────────────────────────────────────────

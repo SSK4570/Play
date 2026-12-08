@@ -25,7 +25,7 @@
     <!-- Player -->
     <color name="playerBg">#000000</color>
     <color name="playerControls">#CC000099</color>
-    <color name="progressBar">#CC0000</color>
+    <color name="progressBar">#EF4865</color>
 
     <!-- Status -->
     <color name="statusLive">#00CC44</color>

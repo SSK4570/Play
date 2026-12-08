@@ -36,6 +36,8 @@ import androidx.media3.ui.PlayerView;
 
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
+import com.nex.player.ssk.utils.AppPrefs;
+import com.nex.player.ssk.utils.ThemeManager;
 
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -117,6 +119,12 @@ public class PlayerActivity extends AppCompatActivity {
         tvEpgTitlePlayer     = findViewById(R.id.tvEpgTitlePlayer);
         tvCurrentTime        = findViewById(R.id.tvCurrentTime);
         epgProgress          = findViewById(R.id.epgProgress);
+        View epgBar = findViewById(R.id.epgBar);
+        boolean showEpg = AppPrefs.get(this).isEpgInPlayer();
+        if (epgBar != null) epgBar.setVisibility(showEpg ? View.VISIBLE : View.GONE);
+        if (epgProgress != null) {
+            epgProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemeManager.get(this).accent));
+        }
 
         playerView.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_UP) toggleControls();
