@@ -25,6 +25,7 @@ import com.nex.player.ssk.provider.ChannelCache;
 
 import java.util.List;
 import com.nex.player.ssk.utils.AppPrefs;
+import com.nex.player.ssk.utils.ThemeManager;
 import com.nex.player.ssk.utils.Provider;
 
 
@@ -34,6 +35,7 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        ThemeManager.applySystemBars(this);
         setupToolbar();
         setupProviderSection();
         setupVisualStyle();
@@ -45,6 +47,7 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        ThemeManager.applySystemBars(this);
         setupProviderSection();
     }
 
@@ -220,8 +223,9 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void applyThemeAccent(String theme) {
-        // Theme accent color is applied via AppPrefs at next launch
-        Toast.makeText(this, "Theme saved — restart app to apply", Toast.LENGTH_SHORT).show();
+        // Persisted palette is read immediately by the home screen when this screen closes.
+        ThemeManager.applySystemBars(this);
+        Toast.makeText(this, "Theme applied", Toast.LENGTH_SHORT).show();
     }
 
     // ── Player ──────────────────────────────────────────────────────────────

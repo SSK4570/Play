@@ -1,43 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="#090B11" android:fillViewport="true" android:clipToPadding="false">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingBottom="28dp">
-        <LinearLayout android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="112dp"
-            android:gravity="center_vertical" android:paddingStart="22dp" android:paddingEnd="12dp" android:background="#0D1018">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="NEX" android:textColor="#FFFFFF" android:textSize="22sp" android:fontFamily="sans-serif-black" android:letterSpacing="-0.02"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PLAYER+" android:textColor="#FFFFFF" android:textSize="22sp" android:fontFamily="sans-serif-black" android:letterSpacing="-0.02" android:layout_marginTop="-3dp"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="YOUR ENTERTAINMENT HUB" android:textColor="#8D94A4" android:textSize="9sp" android:letterSpacing="0.22" android:layout_marginTop="3dp"/>
+    android:id="@+id/homeScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080A10"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/homeRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="30dp">
+
+        <!-- Compact, balanced toolbar: brand gets enough room on narrow phones. -->
+        <LinearLayout
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="86dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp"
+            android:background="#0D1018">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="NEX PLAYER+"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="-0.025" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="YOUR ENTERTAINMENT HUB"
+                    android:textColor="#858D9E"
+                    android:textSize="8sp"
+                    android:letterSpacing="0.18"
+                    android:layout_marginTop="3dp" />
             </LinearLayout>
-            <ImageButton android:id="@+id/btnSearch" android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_search" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="12dp" android:contentDescription="Search"/>
-            <ImageButton android:id="@+id/btnLiveStream" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@drawable/ic_tv" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Live TV"/>
-            <ImageButton android:id="@+id/btnSettings" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@drawable/ic_settings" android:tint="#FFFFFF" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Settings"/>
-            <ImageButton android:id="@+id/btnPower" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@drawable/ic_power" android:tint="#AEB4C2" android:background="@drawable/bg_premium_card" android:padding="11dp" android:contentDescription="Exit"/>
+
+            <ImageButton
+                android:id="@+id/btnSearch"
+                android:layout_width="42dp" android:layout_height="42dp"
+                android:src="@drawable/ic_search" android:tint="#FFFFFF"
+                android:background="@drawable/bg_premium_card" android:padding="10dp"
+                android:contentDescription="Search" />
+            <ImageButton
+                android:id="@+id/btnLiveStream"
+                android:layout_width="42dp" android:layout_height="42dp"
+                android:layout_marginStart="6dp"
+                android:src="@drawable/ic_tv" android:tint="#FFFFFF"
+                android:background="@drawable/bg_premium_card" android:padding="9dp"
+                android:contentDescription="Live TV" />
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="42dp" android:layout_height="42dp"
+                android:layout_marginStart="6dp"
+                android:src="@drawable/ic_settings" android:tint="#FFFFFF"
+                android:background="@drawable/bg_premium_card" android:padding="9dp"
+                android:contentDescription="Settings" />
+            <ImageButton
+                android:id="@+id/btnPower"
+                android:layout_width="42dp" android:layout_height="42dp"
+                android:layout_marginStart="6dp"
+                android:src="@drawable/ic_power" android:tint="#B9C0CE"
+                android:background="@drawable/bg_premium_card" android:padding="9dp"
+                android:contentDescription="Exit" />
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="22dp" android:paddingEnd="22dp" android:paddingTop="28dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WELCOME BACK" android:textColor="#F06A83" android:textSize="12sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.24"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Everything you love.\nAll in one place." android:textColor="#F7F8FC" android:textSize="32sp" android:fontFamily="sans-serif-black" android:lineSpacingExtra="-2dp" android:layout_marginTop="18dp"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Choose a playlist and enjoy your streams." android:textColor="#A3A9B7" android:textSize="15sp" android:layout_marginTop="12dp"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:background="@drawable/bg_premium_hero" android:padding="24dp" android:layout_marginTop="30dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●  READY TO PLAY" android:textColor="#63DDAF" android:textSize="11sp" android:letterSpacing="0.08" android:background="#203C3A" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp"/>
-                <FrameLayout android:layout_width="112dp" android:layout_height="112dp" android:layout_marginTop="18dp" android:background="@drawable/bg_premium_icon">
-                    <ImageView android:id="@+id/ivLiveStreamIcon" android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="center" android:src="@drawable/ic_tv" android:tint="#FFFFFF"/>
-                </FrameLayout>
-                <TextView android:id="@+id/tvLiveStream" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Live TV" android:textColor="#FFFFFF" android:textSize="26sp" android:fontFamily="sans-serif-black" android:layout_marginTop="18dp"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Your channels, one tap away" android:textColor="#B9BDCA" android:textSize="14sp" android:layout_marginTop="7dp"/>
-                <TextView android:layout_width="match_parent" android:layout_height="54dp" android:gravity="center" android:id="@+id/btnExploreChannels" android:text="EXPLORE CHANNELS  ›" android:textColor="#FFFFFF" android:textSize="14sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.06" android:background="@drawable/bg_premium_pill" android:layout_marginTop="24dp"/>
-            </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="QUICK ACCESS" android:textColor="#9AA1B0" android:textSize="12sp" android:letterSpacing="0.20" android:fontFamily="sans-serif-medium" android:layout_marginTop="34dp" android:layout_marginBottom="14dp"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="96dp" android:orientation="horizontal">
-                <LinearLayout android:id="@+id/btnBottomSearch" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_premium_card">
-                    <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_search" android:tint="#F06A83"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Search channels" android:textColor="#F3F4F8" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="10dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="27dp">
+
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:id="@+id/tvWelcomeAccent"
+                android:text="WELCOME BACK"
+                android:textColor="#F16A83" android:textSize="11sp"
+                android:fontFamily="sans-serif-bold" android:letterSpacing="0.22" />
+
+            <TextView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Your entertainment.\nAll in one place."
+                android:textColor="#F7F8FC" android:textSize="29sp"
+                android:fontFamily="sans-serif-black" android:lineSpacingExtra="-3dp"
+                android:includeFontPadding="false" android:layout_marginTop="13dp" />
+
+            <TextView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Bring your favourite channels together."
+                android:textColor="#A5ACBA" android:textSize="14sp"
+                android:lineSpacingExtra="2dp" android:layout_marginTop="11dp" />
+
+            <!-- Main action card -->
+            <LinearLayout
+                android:id="@+id/liveHeroCard"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:gravity="center_horizontal"
+                android:background="@drawable/bg_premium_hero"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:paddingTop="18dp" android:paddingBottom="20dp"
+                android:layout_marginTop="25dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="end|center_vertical">
+                    <TextView
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="●  READY WHEN YOU ARE"
+                        android:textColor="#66E0B4" android:textSize="10sp"
+                        android:fontFamily="sans-serif-medium" android:letterSpacing="0.035"
+                        android:background="@drawable/bg_status_ready"
+                        android:paddingStart="12dp" android:paddingEnd="12dp"
+                        android:paddingTop="7dp" android:paddingBottom="7dp" />
                 </LinearLayout>
-                <LinearLayout android:id="@+id/btnBottomSettings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="14dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_premium_card">
-                    <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_settings" android:tint="#F06A83"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Preferences" android:textColor="#F3F4F8" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="10dp"/>
+
+                <FrameLayout
+                    android:layout_width="92dp" android:layout_height="92dp"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_premium_icon">
+                    <ImageView
+                        android:id="@+id/ivLiveStreamIcon"
+                        android:layout_width="48dp" android:layout_height="48dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_tv"
+                        android:tint="#FFFFFF" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvLiveStream"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Live TV" android:textColor="#FFFFFF"
+                    android:textSize="25sp" android:fontFamily="sans-serif-black"
+                    android:layout_marginTop="13dp" />
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Your channels, one tap away"
+                    android:textColor="#C0C5D0" android:textSize="13sp"
+                    android:layout_marginTop="5dp" />
+
+                <TextView
+                    android:id="@+id/btnExploreChannels"
+                    android:layout_width="match_parent" android:layout_height="50dp"
+                    android:gravity="center" android:text="EXPLORE CHANNELS   ›"
+                    android:textColor="#FFFFFF" android:textSize="13sp"
+                    android:fontFamily="sans-serif-bold" android:letterSpacing="0.055"
+                    android:background="@drawable/bg_premium_pill"
+                    android:layout_marginTop="19dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:layout_marginTop="29dp" android:layout_marginBottom="12dp">
+                <TextView
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:text="QUICK ACCESS"
+                    android:textColor="#9BA3B2" android:textSize="11sp"
+                    android:letterSpacing="0.19" android:fontFamily="sans-serif-medium" />
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="SHORTCUTS" android:textColor="#606A7B"
+                    android:textSize="9sp" android:letterSpacing="0.12" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="88dp"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:id="@+id/btnBottomSearch"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:gravity="center"
+                    android:orientation="vertical" android:background="@drawable/bg_premium_card">
+                    <ImageView android:layout_width="23dp" android:layout_height="23dp"
+                        android:src="@drawable/ic_search" android:tint="#F16A83" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Search channels" android:textColor="#F3F4F8"
+                        android:textSize="13sp" android:fontFamily="sans-serif-medium"
+                        android:layout_marginTop="8dp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/btnBottomSettings"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:layout_marginStart="12dp"
+                    android:gravity="center" android:orientation="vertical"
+                    android:background="@drawable/bg_premium_card">
+                    <ImageView android:layout_width="23dp" android:layout_height="23dp"
+                        android:src="@drawable/ic_settings" android:tint="#F16A83" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Preferences" android:textColor="#F3F4F8"
+                        android:textSize="13sp" android:fontFamily="sans-serif-medium"
+                        android:layout_marginTop="8dp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

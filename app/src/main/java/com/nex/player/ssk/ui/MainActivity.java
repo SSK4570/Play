@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.provider.AddProviderActivity;
 import com.nex.player.ssk.utils.AppPrefs;
+import com.nex.player.ssk.utils.ThemeManager;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -25,12 +26,14 @@ public class MainActivity extends AppCompatActivity {
         setupCenterClick();
         setupBottomButtons();
         updateCacheBadge();
+        ThemeManager.applyHome(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         updateCacheBadge();
+        ThemeManager.applyHome(this);
     }
 
     private void setupToolbar() {
