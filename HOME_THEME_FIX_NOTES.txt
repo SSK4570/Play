@@ -1,0 +1,9 @@
+NEX PLAYER+ HOME + THEME FIX
+
+- Rebuilt the home screen with a compact toolbar, balanced brand sizing, responsive headline sizes, clearer text hierarchy, a cleaner Live TV action card, and smaller quick-access tiles.
+- Preserved existing view IDs and MainActivity click handlers so Explore Channels continues to route to Add Provider when no playlist exists and to Channel List when a provider is already saved.
+- Added ThemeManager runtime palettes for Dark & Red, Dark & Yellow, Dark & Purple, and Dark & Blue.
+- Theme selection is saved in AppPrefs. Settings updates system bars immediately; when returning to Home, the home background, hero gradient, CTA, card borders, and accent icon/text tints are updated without restarting the app.
+- The app remains dark in all four palettes; the selected option changes the accent palette, not the light/dark mode.
+
+Build note: Gradle build was not run in this environment. The archive does not include gradle-wrapper.jar and no system Gradle executable is installed. XML resources were checked for well-formedness.
