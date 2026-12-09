@@ -74,11 +74,12 @@
         <!-- Top bar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="64dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="#66000000">
 
             <ImageButton
                 android:id="@+id/btnPlayerBack"
@@ -88,10 +89,13 @@
                 android:contentDescription="Back" />
 
             <ImageView
-                android:layout_width="34dp" android:layout_height="34dp"
-                android:layout_marginStart="5dp" android:layout_marginEnd="8dp"
-                android:src="@drawable/nex_tv_logo" android:scaleType="fitCenter"
-                android:contentDescription="NEX PLAYER+" />
+                android:id="@+id/ivChannelLogoTop"
+                android:layout_width="38dp" android:layout_height="38dp"
+                android:layout_marginStart="6dp" android:layout_marginEnd="10dp"
+                android:src="@drawable/ic_tv" android:scaleType="fitCenter"
+                android:background="@drawable/bg_player_round_control"
+                android:padding="5dp"
+                android:contentDescription="Channel logo" />
 
             <!-- Channel info -->
             <LinearLayout
@@ -106,7 +110,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -160,8 +166,8 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
 
             <TextView android:id="@+id/btnRewind" style="@style/PlayerRoundControl" android:text="↶ 10" />
             <TextView android:id="@+id/btnPlayPause" style="@style/PlayerMainControl" android:text="▶" />
@@ -176,15 +182,16 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:paddingTop="4dp">
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
             <TextView android:id="@+id/tvLiveElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIVE" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" />
-            <ProgressBar
+            <SeekBar
                 android:id="@+id/playerProgress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="0dp"
-                android:layout_height="4dp"
+                android:layout_height="24dp"
                 android:layout_weight="1"
                 android:layout_marginStart="14dp"
                 android:layout_marginEnd="14dp"
@@ -192,23 +199,27 @@
                 android:progress="100"
                 android:progressTint="#FFFF0000"
                 android:secondaryProgressTint="#FFFF0000"
-                android:progressBackgroundTint="#35FFFFFF" />
+                android:progressBackgroundTint="#55FFFFFF"
+                android:thumbTint="#FFFF0000"
+                android:splitTrack="false" />
             <TextView android:id="@+id/tvLiveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIVE" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" />
         </LinearLayout>
 
         <!-- Bottom quick controls -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="58dp"
+            android:layout_height="48dp"
             android:orientation="horizontal"
             android:gravity="center"
-            android:weightSum="4"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp">
-            <TextView android:id="@+id/btnFitControls" style="@style/PlayerToolControl" android:text="FIT" />
-            <TextView android:id="@+id/btnCaptions" style="@style/PlayerToolControl" android:text="CC" />
-            <TextView android:id="@+id/btnQualityAudio" style="@style/PlayerToolControl" android:text="♫" />
-            <TextView android:id="@+id/btnFullscreenBottom" style="@style/PlayerToolControl" android:text="⛶" />
+            android:weightSum="5"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="#55000000">
+            <TextView android:id="@+id/btnFitControls" style="@style/PlayerToolControl" android:text="Zoom" android:textSize="13sp" />
+            <TextView android:id="@+id/btnCaptions" style="@style/PlayerToolControl" android:text="CC" android:textSize="15sp" />
+            <TextView android:id="@+id/btnSpeed" style="@style/PlayerToolControl" android:text="1×" android:textSize="13sp" />
+            <TextView android:id="@+id/btnQualityAudio" style="@style/PlayerToolControl" android:text="⚙" android:textSize="22sp" />
+            <TextView android:id="@+id/btnFullscreenBottom" style="@style/PlayerToolControl" android:text="⛶" android:textSize="23sp" />
         </LinearLayout>
 
         <!-- EPG information strip -->

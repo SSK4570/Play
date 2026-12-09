@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.ImageView;
 
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
@@ -37,6 +38,8 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.AppPrefs;
@@ -57,17 +60,21 @@ public class PlayerActivity extends AppCompatActivity {
     public static final String EXTRA_CHANNELS = "channels";
 
     private ExoPlayer   player;
+    private DefaultTrackSelector trackSelector;
+    private TrackSelectionHelper swbTrackSelectionHelper;
     private PlayerView  playerView;
     private ProgressBar pbBuffering, epgProgress, playerProgress;
     private View        controlsOverlay, errorOverlay;
     private TextView    tvError, tvChannelNamePlayer, tvBitrate, tvHdBadge;
     private TextView    tvChannelNameEpg, tvHdBadgeEpg, tvBitrateEpg;
     private TextView    tvEpgTitlePlayer, tvCurrentTime;
+    private ImageView   ivChannelLogoTop;
 
     private Channel channel;
     private java.util.ArrayList<Channel> channelList = new java.util.ArrayList<>();
     private boolean controlsVisible = false;
     private boolean controlsLocked = false;
+    private boolean userSeeking = false;
     private int aspectModeIndex = 0;
     private final Runnable updateBufferProgress = new Runnable() {
         @Override public void run() {
@@ -126,6 +133,7 @@ public class PlayerActivity extends AppCompatActivity {
         errorOverlay         = findViewById(R.id.errorOverlay);
         tvError              = findViewById(R.id.tvError);
         tvChannelNamePlayer  = findViewById(R.id.tvChannelNamePlayer);
+        ivChannelLogoTop     = findViewById(R.id.ivChannelLogoTop);
         tvBitrate            = findViewById(R.id.tvBitrate);
         tvHdBadge            = findViewById(R.id.tvHdBadge);
         tvChannelNameEpg     = findViewById(R.id.tvChannelNameEpg);
@@ -174,8 +182,18 @@ public class PlayerActivity extends AppCompatActivity {
         });
         findViewById(R.id.btnFitControls).setOnClickListener(v -> showAspectModeDialog());
         findViewById(R.id.btnFullscreenBottom).setOnClickListener(v -> toggleImmersiveMode());
-        findViewById(R.id.btnQualityAudio).setOnClickListener(v -> showQualityAudioPanel());
-        findViewById(R.id.btnCaptions).setOnClickListener(v -> showTrackSelectionDialog(C.TRACK_TYPE_TEXT, true));
+        findViewById(R.id.btnQualityAudio).setOnClickListener(v -> {
+            if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showSettingsDialog();
+            else showQualityAudioPanel();
+        });
+        findViewById(R.id.btnCaptions).setOnClickListener(v -> {
+            if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showSubtitleTrackSelection();
+            else showTrackSelectionDialog(C.TRACK_TYPE_TEXT, true);
+        });
+        View speedButton = findViewById(R.id.btnSpeed);
+        if (speedButton != null) speedButton.setOnClickListener(v -> {
+            if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showPlaybackSpeedSelection();
+        });
         playerProgress = findViewById(R.id.playerProgress);
         if (playerProgress != null) {
             playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF0000));
@@ -183,6 +201,23 @@ public class PlayerActivity extends AppCompatActivity {
             playerProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
             playerProgress.setProgress(0);
             playerProgress.setSecondaryProgress(0);
+            if (playerProgress instanceof android.widget.SeekBar) {
+                ((android.widget.SeekBar) playerProgress).setOnSeekBarChangeListener(
+                    new android.widget.SeekBar.OnSeekBarChangeListener() {
+                        @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                            if (fromUser) userSeeking = true;
+                        }
+                        @Override public void onStartTrackingTouch(android.widget.SeekBar bar) { userSeeking = true; }
+                        @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                            if (player != null && player.isCurrentMediaItemSeekable()) {
+                                long duration = player.getDuration();
+                                if (duration > 0 && duration != C.TIME_UNSET)
+                                    player.seekTo((duration * bar.getProgress()) / 100L);
+                            }
+                            userSeeking = false;
+                        }
+                    });
+            }
         }
     }
 
@@ -190,6 +225,17 @@ public class PlayerActivity extends AppCompatActivity {
         String name = channel.getName() != null ? channel.getName() : "";
         tvChannelNamePlayer.setText(name);
         tvChannelNameEpg.setText(name);
+        if (ivChannelLogoTop != null) {
+            String logoUrl = channel.getLogoUrl();
+            if (logoUrl != null && !logoUrl.trim().isEmpty()) {
+                Glide.with(this).load(logoUrl).diskCacheStrategy(DiskCacheStrategy.ALL)
+                        .placeholder(R.drawable.ic_tv).error(R.drawable.ic_tv)
+                        .into(ivChannelLogoTop);
+            } else {
+                Glide.with(this).clear(ivChannelLogoTop);
+                ivChannelLogoTop.setImageResource(R.drawable.ic_tv);
+            }
+        }
         tvHdBadge.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
         tvHdBadgeEpg.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
         tvEpgTitlePlayer.setText(channel.hasEpg() ? channel.getEpgTitle() : getString(R.string.no_epg));
@@ -269,10 +315,9 @@ public class PlayerActivity extends AppCompatActivity {
                 .setBufferDurationsMs(2_000, 15_000, 1_000, 2_000)
                 .build();
 
-        DefaultTrackSelector trackSelector =
+        trackSelector =
                 new DefaultTrackSelector(this, new AdaptiveTrackSelection.Factory());
         trackSelector.setParameters(trackSelector.buildUponParameters()
-                .setMaxVideoSizeSd()   // start with SD, upgrade if bandwidth allows
                 .build());
 
         ExoPlayer.Builder builder = new ExoPlayer.Builder(this)
@@ -315,6 +360,8 @@ public class PlayerActivity extends AppCompatActivity {
 
         player = builder.build();
         playerView.setPlayer(player);
+        swbTrackSelectionHelper = new TrackSelectionHelper(this, playerView, player,
+                trackSelector, getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEVISION));
         playerView.setUseController(false);
 
         // ── MediaItem with DRM config ─────────────────────────────────────────
@@ -509,7 +556,7 @@ public class PlayerActivity extends AppCompatActivity {
         controlsLocked = true;
         controlsOverlay.setVisibility(View.GONE);
         controlsVisible = false;
-        android.widget.ImageView indicator = findViewById(R.id.ivLocked);
+        View indicator = findViewById(R.id.ivLocked);
         if (indicator != null) {
             indicator.setImageResource(R.drawable.ic_lock);
             indicator.setVisibility(View.VISIBLE);
@@ -623,6 +670,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (player == null || playerProgress == null) return;
         int buffered = Math.max(0, Math.min(100, player.getBufferedPercentage()));
         playerProgress.setSecondaryProgress(buffered);
+        if (userSeeking) return;
         long duration = player.getDuration();
         if (duration > 0 && duration != C.TIME_UNSET && player.isCurrentMediaItemSeekable()) {
             int played = (int) Math.max(0, Math.min(100,
