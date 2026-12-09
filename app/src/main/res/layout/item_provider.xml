@@ -11,13 +11,13 @@
     android:foreground="?attr/selectableItemBackground"
     android:background="#161616">
 
-    <RadioButton
+    <CheckBox
         android:id="@+id/rbActive"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:clickable="false"
         android:focusable="false"
-        android:buttonTint="#CC0000"/>
+        android:buttonTint="#FF2020"/>
 
     <LinearLayout
         android:layout_width="0dp"

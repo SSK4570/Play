@@ -9,12 +9,15 @@ import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 public class AppPrefs {
 
     private static final String PREFS_NAME = "nex_player_prefs";
     private static final String KEY_PROVIDERS       = "providers";
     private static final String KEY_ACTIVE_PROVIDER = "active_provider_id";
+    private static final String KEY_ACTIVE_PROVIDERS = "active_provider_ids";
     private static final String KEY_FROM_CACHE      = "from_cache";
     private static final String KEY_RECENT_CHANNELS = "recent_channels";
     private static final int    MAX_RECENT          = 30;
@@ -58,13 +61,18 @@ public class AppPrefs {
         list.add(provider);
         saveProviders(list);
         // Newly added playlists become the current provider automatically.
-        setActiveProviderId(provider.getId());
+        Set<Long> active = getActiveProviderIds();
+        active.add(provider.getId());
+        setActiveProviderIds(active);
     }
 
     public void removeProvider(long id) {
         List<Provider> list = getProviders();
         list.removeIf(p -> p.getId() == id);
         saveProviders(list);
+        Set<Long> active = getActiveProviderIds();
+        active.remove(id);
+        setActiveProviderIds(active);
     }
 
     public boolean hasProviders() {
@@ -72,25 +80,60 @@ public class AppPrefs {
     }
 
     public long getActiveProviderId() {
+        Set<Long> ids = getActiveProviderIds();
+        if (!ids.isEmpty()) return ids.iterator().next();
         return prefs.getLong(KEY_ACTIVE_PROVIDER, -1);
     }
 
     public void setActiveProviderId(long id) {
-        prefs.edit().putLong(KEY_ACTIVE_PROVIDER, id).apply();
+        Set<Long> ids = new HashSet<>();
+        if (id >= 0) ids.add(id);
+        setActiveProviderIds(ids);
+    }
+
+    public Set<Long> getActiveProviderIds() {
+        Set<String> stored = prefs.getStringSet(KEY_ACTIVE_PROVIDERS, null);
+        Set<Long> ids = new HashSet<>();
+        if (stored != null) {
+            for (String value : stored) try { ids.add(Long.parseLong(value)); } catch (Exception ignored) {}
+        } else {
+            long legacy = prefs.getLong(KEY_ACTIVE_PROVIDER, -1);
+            if (legacy >= 0) ids.add(legacy);
+        }
+        return ids;
+    }
+
+    public void setActiveProviderIds(Set<Long> ids) {
+        Set<String> values = new HashSet<>();
+        if (ids != null) for (Long id : ids) if (id != null && id >= 0) values.add(String.valueOf(id));
+        long first = -2L;
+        if (!values.isEmpty()) { try { first = Long.parseLong(values.iterator().next()); } catch (Exception ignored) {} }
+        prefs.edit().putStringSet(KEY_ACTIVE_PROVIDERS, values)
+                .putLong(KEY_ACTIVE_PROVIDER, first).apply();
+    }
+
+    public boolean isProviderActive(long id) { return getActiveProviderIds().contains(id); }
+
+    public void toggleProviderActive(long id) {
+        Set<Long> ids = getActiveProviderIds();
+        if (!ids.add(id)) ids.remove(id);
+        setActiveProviderIds(ids);
+    }
+
+    public List<Provider> getActiveProviders() {
+        Set<Long> ids = getActiveProviderIds();
+        List<Provider> active = new ArrayList<>();
+        for (Provider provider : getProviders()) if (ids.contains(provider.getId())) active.add(provider);
+        return active;
     }
 
     public Provider getActiveProvider() {
-        long id = getActiveProviderId();
-        if (id == -2) return null; // Explicitly deactivated: do not silently select another playlist.
-        if (id == -1) {
-            List<Provider> list = getProviders();
-            return list.isEmpty() ? null : list.get(0);
-        }
-        for (Provider p : getProviders()) {
-            if (p.getId() == id) return p;
-        }
-        List<Provider> list = getProviders();
-        return list.isEmpty() ? null : list.get(0);
+        List<Provider> active = getActiveProviders();
+        if (!active.isEmpty()) return active.get(0);
+        long legacy = prefs.getLong(KEY_ACTIVE_PROVIDER, -1);
+        if (legacy == -2) return null;
+        List<Provider> all = getProviders();
+        return all.isEmpty() ? null : all.get(0);
     }
 
     public boolean isFromCache() {

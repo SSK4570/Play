@@ -70,8 +70,8 @@ public class SettingsActivity extends AppCompatActivity {
             tvEmpty.setVisibility(View.GONE);
             rv.setVisibility(View.VISIBLE);
             rv.setLayoutManager(new LinearLayoutManager(this));
-            long activeId = AppPrefs.get(this).getActiveProviderId();
-            rv.setAdapter(new ProviderListAdapter(providers, activeId,
+            java.util.Set<Long> activeIds = AppPrefs.get(this).getActiveProviderIds();
+            rv.setAdapter(new ProviderListAdapter(providers, activeIds,
                     provider -> activateProvider(provider),
                     provider -> showProviderActions(provider)));
         }
@@ -80,10 +80,9 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void activateProvider(Provider provider) {
-        AppPrefs.get(this).setActiveProviderId(provider.getId());
-        // Clear cache so it reloads fresh
+        AppPrefs.get(this).toggleProviderActive(provider.getId());
         ChannelCache.clear(this, provider.getId());
-        Toast.makeText(this, "Activated: " + provider.getName(), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, (AppPrefs.get(this).isProviderActive(provider.getId()) ? "Activated: " : "Deactivated: ") + provider.getName(), Toast.LENGTH_SHORT).show();
         setupProviderSection();
     }
 
@@ -104,15 +103,13 @@ public class SettingsActivity extends AppCompatActivity {
         v.findViewById(R.id.btnBack).setOnClickListener(x -> dialog.dismiss());
 
         // Show "Active" label if already active
-        long activeId = AppPrefs.get(this).getActiveProviderId();
-        boolean isAlreadyActive = provider.getId() == activeId
-                || (activeId == -1 && AppPrefs.get(this).getProviders().indexOf(provider) == 0);
+        boolean isAlreadyActive = AppPrefs.get(this).isProviderActive(provider.getId());
         TextView tvActivateLabel = v.findViewById(R.id.tvActivateLabel);
         if (isAlreadyActive) {
-            tvActivateLabel.setText("Active ✓");
+            tvActivateLabel.setText("Active ✓ (tap to deactivate)");
             tvActivateLabel.setTextColor(0xFF00CC44);
         } else {
-            tvActivateLabel.setText("Activate");
+            tvActivateLabel.setText("Activate playlist");
             tvActivateLabel.setTextColor(0xFFFFFFFF);
         }
 
@@ -132,12 +129,7 @@ public class SettingsActivity extends AppCompatActivity {
                     .setPositiveButton("Delete", (d, w) -> {
                         ChannelCache.clear(this, provider.getId());
                         AppPrefs prefs = AppPrefs.get(this);
-                        boolean wasActive = prefs.getActiveProviderId() == provider.getId();
                         prefs.removeProvider(provider.getId());
-                        if (wasActive) {
-                            List<Provider> remaining = prefs.getProviders();
-                            prefs.setActiveProviderId(remaining.isEmpty() ? -2L : remaining.get(0).getId());
-                        }
                         setupProviderSection();
                     })
                     .setNegativeButton("Cancel", null)

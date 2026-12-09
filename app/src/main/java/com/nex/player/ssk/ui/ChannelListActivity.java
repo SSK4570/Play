@@ -130,61 +130,61 @@ public class ChannelListActivity extends AppCompatActivity {
     }
 
     private void loadChannels() {
-        Provider provider = AppPrefs.get(this).getActiveProvider();
-        if (provider == null) { showEmpty(); return; }
-
-        // Auto-reload: clear cache every time app opens (if setting enabled)
-        if (AppPrefs.get(this).isAutoReload()) {
-            ChannelCache.clear(this, provider.getId());
+        List<Provider> providers = AppPrefs.get(this).getActiveProviders();
+        if (providers.isEmpty()) {
+            Provider legacy = AppPrefs.get(this).getActiveProvider();
+            if (legacy != null) providers.add(legacy);
         }
+        if (providers.isEmpty()) { showEmpty(); return; }
 
-        // Try cache first — fast path (only if NOT auto-reload)
-        if (!AppPrefs.get(this).isAutoReload() && ChannelCache.hasCached(this, provider.getId())) {
-            List<Channel> cached = ChannelCache.load(this, provider.getId());
-            if (!cached.isEmpty()) {
+        final List<Provider> selected = new ArrayList<>(providers);
+        final boolean autoReload = AppPrefs.get(this).isAutoReload();
+        if (autoReload) for (Provider provider : selected) ChannelCache.clear(this, provider.getId());
+
+        if (!autoReload) {
+            List<Channel> cachedAll = new ArrayList<>();
+            boolean allCached = true;
+            for (Provider provider : selected) {
+                if (!ChannelCache.hasCached(this, provider.getId())) { allCached = false; break; }
+                cachedAll.addAll(ChannelCache.load(this, provider.getId()));
+            }
+            if (allCached && !cachedAll.isEmpty()) {
                 AppPrefs.get(this).setFromCache(true);
-                displayChannels(cached);
+                displayChannels(cachedAll);
                 return;
             }
         }
 
         AppPrefs.get(this).setFromCache(false);
         progressBar.setVisibility(View.VISIBLE);
-
         executor.execute(() -> {
-            try {
-                List<Channel> channels;
-                if (provider.getType() == Provider.TYPE_M3U_FILE) {
-                    InputStream is = getContentResolver().openInputStream(
-                            android.net.Uri.parse(provider.getFilePath()));
-                    channels = M3UParser.parse(is);
-                } else {
-                    // Use buffered connection with timeout
-                    java.net.HttpURLConnection conn =
-                            (java.net.HttpURLConnection) new URL(provider.getUrl()).openConnection();
-                    conn.setConnectTimeout(15_000);
-                    conn.setReadTimeout(30_000);
-                    conn.setInstanceFollowRedirects(true);
-                    conn.setRequestProperty("User-Agent",
-                            "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36");
-                    channels = M3UParser.parse(conn.getInputStream());
-                    conn.disconnect();
-                }
-                ChannelCache.save(this, provider.getId(), channels);
-                final List<Channel> result = channels;
-                handler.post(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    displayChannels(result);
-                });
-                // Load EPG in background after channels shown
-                loadEpgAsync(provider, channels);
-            } catch (Exception e) {
-                handler.post(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    showEmpty();
-                });
+            List<Channel> combined = new ArrayList<>();
+            List<String> failures = new ArrayList<>();
+            for (Provider provider : selected) {
+                try {
+                    List<Channel> channels;
+                    if (provider.getType() == Provider.TYPE_M3U_FILE) {
+                        InputStream is = getContentResolver().openInputStream(android.net.Uri.parse(provider.getFilePath()));
+                        channels = M3UParser.parse(is);
+                    } else {
+                        java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new URL(provider.getUrl()).openConnection();
+                        conn.setConnectTimeout(15_000); conn.setReadTimeout(30_000);
+                        conn.setInstanceFollowRedirects(true);
+                        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36");
+                        try { channels = M3UParser.parse(conn.getInputStream()); } finally { conn.disconnect(); }
+                    }
+                    ChannelCache.save(this, provider.getId(), channels);
+                    combined.addAll(channels);
+                    loadEpgAsync(provider, channels);
+                } catch (Exception e) { failures.add(provider.getName() + ": " + e.getMessage()); }
             }
+            final List<Channel> result = combined;
+            final List<String> errors = failures;
+            handler.post(() -> {
+                progressBar.setVisibility(View.GONE);
+                if (result.isEmpty() && !errors.isEmpty()) Toast.makeText(this, "Could not load selected playlists", Toast.LENGTH_LONG).show();
+                displayChannels(result);
+            });
         });
     }
 
@@ -204,8 +204,7 @@ public class ChannelListActivity extends AppCompatActivity {
     }
 
     private void refreshChannels() {
-        Provider provider = AppPrefs.get(this).getActiveProvider();
-        if (provider != null) ChannelCache.clear(this, provider.getId());
+        for (Provider provider : AppPrefs.get(this).getActiveProviders()) ChannelCache.clear(this, provider.getId());
         currentGroup = null;
         allChannels.clear();
         loadChannels();
@@ -277,7 +276,8 @@ public class ChannelListActivity extends AppCompatActivity {
     private void openPlayer(Channel channel) {
         AppPrefs.get(this).addRecentChannel(channel.getName());
         startActivity(new Intent(this, PlayerActivity.class)
-                .putExtra(PlayerActivity.EXTRA_CHANNEL, channel));
+                .putExtra(PlayerActivity.EXTRA_CHANNEL, channel)
+                .putExtra(PlayerActivity.EXTRA_CHANNELS, new ArrayList<>(allChannels)));
     }
 
     @Override

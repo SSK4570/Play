@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.ImageView;
 
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
@@ -37,6 +38,8 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.AppPrefs;
@@ -54,6 +57,7 @@ public class PlayerActivity extends AppCompatActivity {
 
     private static final String TAG = "PlayerActivity";
     public static final String EXTRA_CHANNEL = "channel";
+    public static final String EXTRA_CHANNELS = "channels";
 
     private ExoPlayer   player;
     private PlayerView  playerView;
@@ -62,9 +66,13 @@ public class PlayerActivity extends AppCompatActivity {
     private TextView    tvError, tvChannelNamePlayer, tvBitrate, tvHdBadge;
     private TextView    tvChannelNameEpg, tvHdBadgeEpg, tvBitrateEpg;
     private TextView    tvEpgTitlePlayer, tvCurrentTime;
+    private ImageView   ivChannelLogoTop;
 
     private Channel channel;
+    private java.util.ArrayList<Channel> channelList = new java.util.ArrayList<>();
     private boolean controlsVisible = false;
+    private boolean controlsLocked = false;
+    private boolean userSeeking = false;
     private int aspectModeIndex = 0;
     private final Runnable updateBufferProgress = new Runnable() {
         @Override public void run() {
@@ -94,6 +102,8 @@ public class PlayerActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_player);
         channel = (Channel) getIntent().getSerializableExtra(EXTRA_CHANNEL);
+        java.util.ArrayList<Channel> passedChannels = (java.util.ArrayList<Channel>) getIntent().getSerializableExtra(EXTRA_CHANNELS);
+        if (passedChannels != null) channelList = passedChannels;
         if (channel == null) { finish(); return; }
         initViews();
         setupChannel();
@@ -121,6 +131,7 @@ public class PlayerActivity extends AppCompatActivity {
         errorOverlay         = findViewById(R.id.errorOverlay);
         tvError              = findViewById(R.id.tvError);
         tvChannelNamePlayer  = findViewById(R.id.tvChannelNamePlayer);
+        ivChannelLogoTop     = findViewById(R.id.ivChannelLogoTop);
         tvBitrate            = findViewById(R.id.tvBitrate);
         tvHdBadge            = findViewById(R.id.tvHdBadge);
         tvChannelNameEpg     = findViewById(R.id.tvChannelNameEpg);
@@ -137,9 +148,17 @@ public class PlayerActivity extends AppCompatActivity {
         }
 
         playerView.setOnTouchListener((v, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_UP) toggleControls();
+            if (e.getAction() == MotionEvent.ACTION_UP) {
+                if (controlsLocked) unlockControls(); else toggleControls();
+            }
             return true;
         });
+        findViewById(R.id.btnPlayerBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnPipTop).setOnClickListener(v -> enterPip());
+        findViewById(R.id.btnTopChannels).setOnClickListener(v -> showChannelPicker());
+        findViewById(R.id.btnLockTop).setOnClickListener(v -> lockControls());
+        View lockedIndicator = findViewById(R.id.ivLocked);
+        if (lockedIndicator != null) lockedIndicator.setOnClickListener(v -> unlockControls());
                 findViewById(R.id.btnRetry).setOnClickListener(v -> retryPlay());
 
         // Premium transport controls
@@ -160,22 +179,33 @@ public class PlayerActivity extends AppCompatActivity {
             showControlsOverlay();
         });
         findViewById(R.id.btnFitControls).setOnClickListener(v -> showAspectModeDialog());
-        findViewById(R.id.btnPipBottom).setOnClickListener(v -> enterPip());
         findViewById(R.id.btnFullscreenBottom).setOnClickListener(v -> toggleImmersiveMode());
-        findViewById(R.id.btnChannelInfo).setOnClickListener(v -> showStreamInfo());
         findViewById(R.id.btnQualityAudio).setOnClickListener(v -> showQualityAudioPanel());
         findViewById(R.id.btnCaptions).setOnClickListener(v -> showTrackSelectionDialog(C.TRACK_TYPE_TEXT, true));
-        findViewById(R.id.btnLockControls).setOnClickListener(v -> {
-            hideControlsOverlay();
-            android.widget.Toast.makeText(this, "Controls hidden. Tap the screen to show controls.", android.widget.Toast.LENGTH_SHORT).show();
-        });
-        int accent = ThemeManager.get(this).accent;
         playerProgress = findViewById(R.id.playerProgress);
         if (playerProgress != null) {
-            playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+            playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF0000));
+            playerProgress.setSecondaryProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF0000));
             playerProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
             playerProgress.setProgress(0);
             playerProgress.setSecondaryProgress(0);
+            if (playerProgress instanceof android.widget.SeekBar) {
+                ((android.widget.SeekBar) playerProgress).setOnSeekBarChangeListener(
+                    new android.widget.SeekBar.OnSeekBarChangeListener() {
+                        @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                            if (fromUser) userSeeking = true;
+                        }
+                        @Override public void onStartTrackingTouch(android.widget.SeekBar bar) { userSeeking = true; }
+                        @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                            if (player != null && player.isCurrentMediaItemSeekable()) {
+                                long duration = player.getDuration();
+                                if (duration > 0 && duration != C.TIME_UNSET)
+                                    player.seekTo((duration * bar.getProgress()) / 100L);
+                            }
+                            userSeeking = false;
+                        }
+                    });
+            }
         }
     }
 
@@ -183,6 +213,17 @@ public class PlayerActivity extends AppCompatActivity {
         String name = channel.getName() != null ? channel.getName() : "";
         tvChannelNamePlayer.setText(name);
         tvChannelNameEpg.setText(name);
+        if (ivChannelLogoTop != null) {
+            String logoUrl = channel.getLogoUrl();
+            if (logoUrl != null && !logoUrl.trim().isEmpty()) {
+                Glide.with(this).load(logoUrl).diskCacheStrategy(DiskCacheStrategy.ALL)
+                        .placeholder(R.drawable.ic_tv).error(R.drawable.ic_tv)
+                        .into(ivChannelLogoTop);
+            } else {
+                Glide.with(this).clear(ivChannelLogoTop);
+                ivChannelLogoTop.setImageResource(R.drawable.ic_tv);
+            }
+        }
         tvHdBadge.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
         tvHdBadgeEpg.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
         tvEpgTitlePlayer.setText(channel.hasEpg() ? channel.getEpgTitle() : getString(R.string.no_epg));
@@ -494,10 +535,38 @@ public class PlayerActivity extends AppCompatActivity {
     // ── Controls ─────────────────────────────────────────────────────────────
 
     private void toggleControls() {
+        if (controlsLocked) return;
         if (controlsVisible) hideControlsOverlay(); else showControlsOverlay();
     }
 
+    private void lockControls() {
+        controlsLocked = true;
+        controlsOverlay.setVisibility(View.GONE);
+        controlsVisible = false;
+        View indicator = findViewById(R.id.ivLocked);
+        if (indicator != null) {
+            indicator.setImageResource(R.drawable.ic_lock);
+            indicator.setVisibility(View.VISIBLE);
+        }
+        View lockButton = findViewById(R.id.btnLockTop);
+        if (lockButton instanceof android.widget.ImageButton) ((android.widget.ImageButton) lockButton).setImageResource(R.drawable.ic_unlock);
+        handler.removeCallbacks(hideControls);
+        android.widget.Toast.makeText(this, "Controls locked · Tap lock to unlock", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private void unlockControls() {
+        if (!controlsLocked) return;
+        controlsLocked = false;
+        View indicator = findViewById(R.id.ivLocked);
+        if (indicator != null) indicator.setVisibility(View.GONE);
+        View lockButton = findViewById(R.id.btnLockTop);
+        if (lockButton instanceof android.widget.ImageButton) ((android.widget.ImageButton) lockButton).setImageResource(R.drawable.ic_lock);
+        showControlsOverlay();
+        android.widget.Toast.makeText(this, "Controls unlocked", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
     private void showControlsOverlay() {
+        if (controlsLocked) return;
         controlsVisible = true;
         controlsOverlay.setVisibility(View.VISIBLE);
         handler.removeCallbacks(hideControls);
@@ -588,6 +657,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (player == null || playerProgress == null) return;
         int buffered = Math.max(0, Math.min(100, player.getBufferedPercentage()));
         playerProgress.setSecondaryProgress(buffered);
+        if (userSeeking) return;
         long duration = player.getDuration();
         if (duration > 0 && duration != C.TIME_UNSET && player.isCurrentMediaItemSeekable()) {
             int played = (int) Math.max(0, Math.min(100,
@@ -743,6 +813,31 @@ public class PlayerActivity extends AppCompatActivity {
         row.setBackground(bg);
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = 7; container.addView(row, lp); row.setOnClickListener(v -> action.run());
+    }
+
+    private void showChannelPicker() {
+        if (channelList == null || channelList.isEmpty()) { showStreamInfo(); return; }
+        String[] names = new String[channelList.size()];
+        int selected = 0;
+        for (int i = 0; i < channelList.size(); i++) {
+            Channel item = channelList.get(i);
+            names[i] = item.getName() == null ? "Channel " + (i + 1) : item.getName();
+            if (item.getUrl() != null && item.getUrl().equals(channel.getUrl())) selected = i;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
+                .setTitle("Channels")
+                .setSingleChoiceItems(names, selected, (dialog, which) -> {
+                    Channel next = channelList.get(which);
+                    dialog.dismiss();
+                    if (next.getUrl() != null && !next.getUrl().equals(channel.getUrl())) {
+                        channel = next;
+                        setupChannel();
+                        if (player != null) { player.release(); player = null; }
+                        errorOverlay.setVisibility(View.GONE);
+                        initPlayer();
+                        showControlsOverlay();
+                    }
+                }).setNegativeButton("CLOSE", null).show();
     }
 
     private void showStreamInfo() {

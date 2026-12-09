@@ -63,6 +63,16 @@
                 android:paddingTop="20dp"
                 android:paddingBottom="8dp"/>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Select multiple playlists to combine their channels. Tap a checked playlist to deactivate it."
+                android:textColor="#999999"
+                android:textSize="12sp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="10dp" />
+
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
