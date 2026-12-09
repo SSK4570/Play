@@ -14,7 +14,6 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.ImageView;
 
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,8 +37,6 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.AppPrefs;
@@ -66,13 +63,11 @@ public class PlayerActivity extends AppCompatActivity {
     private TextView    tvError, tvChannelNamePlayer, tvBitrate, tvHdBadge;
     private TextView    tvChannelNameEpg, tvHdBadgeEpg, tvBitrateEpg;
     private TextView    tvEpgTitlePlayer, tvCurrentTime;
-    private ImageView   ivChannelLogoTop;
 
     private Channel channel;
     private java.util.ArrayList<Channel> channelList = new java.util.ArrayList<>();
     private boolean controlsVisible = false;
     private boolean controlsLocked = false;
-    private boolean userSeeking = false;
     private int aspectModeIndex = 0;
     private final Runnable updateBufferProgress = new Runnable() {
         @Override public void run() {
@@ -131,7 +126,6 @@ public class PlayerActivity extends AppCompatActivity {
         errorOverlay         = findViewById(R.id.errorOverlay);
         tvError              = findViewById(R.id.tvError);
         tvChannelNamePlayer  = findViewById(R.id.tvChannelNamePlayer);
-        ivChannelLogoTop     = findViewById(R.id.ivChannelLogoTop);
         tvBitrate            = findViewById(R.id.tvBitrate);
         tvHdBadge            = findViewById(R.id.tvHdBadge);
         tvChannelNameEpg     = findViewById(R.id.tvChannelNameEpg);
@@ -189,23 +183,6 @@ public class PlayerActivity extends AppCompatActivity {
             playerProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
             playerProgress.setProgress(0);
             playerProgress.setSecondaryProgress(0);
-            if (playerProgress instanceof android.widget.SeekBar) {
-                ((android.widget.SeekBar) playerProgress).setOnSeekBarChangeListener(
-                    new android.widget.SeekBar.OnSeekBarChangeListener() {
-                        @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
-                            if (fromUser) userSeeking = true;
-                        }
-                        @Override public void onStartTrackingTouch(android.widget.SeekBar bar) { userSeeking = true; }
-                        @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
-                            if (player != null && player.isCurrentMediaItemSeekable()) {
-                                long duration = player.getDuration();
-                                if (duration > 0 && duration != C.TIME_UNSET)
-                                    player.seekTo((duration * bar.getProgress()) / 100L);
-                            }
-                            userSeeking = false;
-                        }
-                    });
-            }
         }
     }
 
@@ -213,17 +190,6 @@ public class PlayerActivity extends AppCompatActivity {
         String name = channel.getName() != null ? channel.getName() : "";
         tvChannelNamePlayer.setText(name);
         tvChannelNameEpg.setText(name);
-        if (ivChannelLogoTop != null) {
-            String logoUrl = channel.getLogoUrl();
-            if (logoUrl != null && !logoUrl.trim().isEmpty()) {
-                Glide.with(this).load(logoUrl).diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .placeholder(R.drawable.ic_tv).error(R.drawable.ic_tv)
-                        .into(ivChannelLogoTop);
-            } else {
-                Glide.with(this).clear(ivChannelLogoTop);
-                ivChannelLogoTop.setImageResource(R.drawable.ic_tv);
-            }
-        }
         tvHdBadge.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
         tvHdBadgeEpg.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
         tvEpgTitlePlayer.setText(channel.hasEpg() ? channel.getEpgTitle() : getString(R.string.no_epg));
@@ -543,7 +509,7 @@ public class PlayerActivity extends AppCompatActivity {
         controlsLocked = true;
         controlsOverlay.setVisibility(View.GONE);
         controlsVisible = false;
-        View indicator = findViewById(R.id.ivLocked);
+        android.widget.ImageView indicator = findViewById(R.id.ivLocked);
         if (indicator != null) {
             indicator.setImageResource(R.drawable.ic_lock);
             indicator.setVisibility(View.VISIBLE);
@@ -657,7 +623,6 @@ public class PlayerActivity extends AppCompatActivity {
         if (player == null || playerProgress == null) return;
         int buffered = Math.max(0, Math.min(100, player.getBufferedPercentage()));
         playerProgress.setSecondaryProgress(buffered);
-        if (userSeeking) return;
         long duration = player.getDuration();
         if (duration > 0 && duration != C.TIME_UNSET && player.isCurrentMediaItemSeekable()) {
             int played = (int) Math.max(0, Math.min(100,
