@@ -57,7 +57,7 @@ public class PlayerActivity extends AppCompatActivity {
 
     private ExoPlayer   player;
     private PlayerView  playerView;
-    private ProgressBar pbBuffering, epgProgress;
+    private ProgressBar pbBuffering, epgProgress, playerProgress;
     private View        controlsOverlay, errorOverlay;
     private TextView    tvError, tvChannelNamePlayer, tvBitrate, tvHdBadge;
     private TextView    tvChannelNameEpg, tvHdBadgeEpg, tvBitrateEpg;
@@ -170,12 +170,12 @@ public class PlayerActivity extends AppCompatActivity {
             android.widget.Toast.makeText(this, "Controls hidden. Tap the screen to show controls.", android.widget.Toast.LENGTH_SHORT).show();
         });
         int accent = ThemeManager.get(this).accent;
-        ProgressBar liveLine = findViewById(R.id.playerProgress);
-        if (liveLine != null) {
-            liveLine.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
-            liveLine.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
-            liveLine.setProgress(0);
-            liveLine.setSecondaryProgress(0);
+        playerProgress = findViewById(R.id.playerProgress);
+        if (playerProgress != null) {
+            playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+            playerProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
+            playerProgress.setProgress(0);
+            playerProgress.setSecondaryProgress(0);
         }
     }
 
