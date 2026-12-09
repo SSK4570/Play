@@ -1,176 +1,177 @@
+<div align="center">
+
 # NEX PLAYER+
 
-> A powerful Android IPTV player with M3U playlist support, EPG, DRM, and advanced stream controls.
+### Your playlists. Your screen. Your playback.
 
-**Package:** `com.nex.player.ssk`  
-**Min SDK:** Android 5.0 (API 21)  
-**Target SDK:** Android 14 (API 34)
+**A modern Android IPTV player for personal M3U playlists, with EPG support and a premium dark player experience.**
 
----
+[![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://www.android.com/)
+[![Java](https://img.shields.io/badge/Language-Java-orange?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com/)
+[![Media3](https://img.shields.io/badge/Playback-Android%20Media3-blue?style=for-the-badge)](https://developer.android.com/media/media3)
+[![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)](LICENSE)
 
-## Features
+**Developed with ❤️ by [@SSK4570](https://github.com/SSK4570)**
 
-### Playlist / Provider
-- Add M3U/M3U8 playlists via **URL** (http/https)
-- Add M3U/M3U8 playlists from **local file**
-- Automatic channel parsing with group/category support
-- EPG (Electronic Program Guide) URL support per playlist
-- Channels cached locally for offline browsing
+[GitHub Repository](https://github.com/SSK4570/Play) · [Report an Issue](https://github.com/SSK4570/Play/issues) · [Releases](https://github.com/SSK4570/Play/releases)
 
-### Channel Browser
-- Group/category list with channel counts
-- Channel list with logos (via Glide), EPG title, and HD badge
-- Search across all channels
-- Recent channels history
-
-### Player (ExoPlayer / Media3)
-Supports all stream types:
-| Format | Support |
-|--------|---------|
-| HLS (`.m3u8`) | ✅ |
-| MPEG-DASH (`.mpd`) | ✅ |
-| RTSP | ✅ |
-| SmoothStreaming | ✅ |
-| Direct MP4/TS | ✅ |
-
-Advanced per-channel parameters parsed from M3U attributes:
-
-| Parameter | M3U Attribute | Description |
-|-----------|--------------|-------------|
-| User-Agent | `user-agent="..."` | Custom HTTP User-Agent |
-| Referer | `referrer="..."` | HTTP Referer header |
-| Origin | `origin="..."` | HTTP Origin header |
-| Cookie | `tvg-cookie="..."` | HTTP Cookie header |
-| DRM License URL | `drm-license="..."` | Widevine license server |
-| DRM ClearKey | set via keys `key:iv` | ClearKey DRM pairs |
-
-Also supports `#EXTVLCOPT:http-user-agent=` and `#EXTVLCOPT:http-referrer=` VLC-style options.
-
-### Player UI
-- Black fullscreen landscape player
-- Touch anywhere to show/hide controls
-- Channel name + HD badge + bitrate at top
-- EPG bar at bottom: channel name, current show title, time, EPG progress
-- PiP (Picture-in-Picture) mode
-- Aspect ratio cycling (Fit / Fill / Zoom)
-- Stream info dialog
-- Retry on error
-
-### Theme
-- Black & Red dark theme throughout
-- Forest / cityscape background wallpapers on main screen
-- Material design components
+</div>
 
 ---
 
-## Screenshots
+## ✨ About
 
-| Main Screen | No Provider | Add Provider | Channel Groups |
-|-------------|-------------|--------------|----------------|
-| Live stream home | "IPTV provider required" dialog | Playlist / File options | Grouped channel list |
+NEX PLAYER+ is an Android media player project built around user-provided IPTV playlists. Add an M3U/M3U8 playlist, browse channels by group, view available programme information, and play streams with AndroidX Media3.
 
-| Channel List | Player |
-|--------------|--------|
-| Channels with EPG | Fullscreen player with EPG bar |
+> **NEX PLAYER+ does not include or distribute TV channels, playlists, streams, or copyrighted media. Add only playlists and content that you are authorized to access.**
 
----
+## 🚀 Features
 
-## Building
+- **M3U / M3U8 providers** — add a playlist from a web URL or local file.
+- **Provider management** — add, activate, deactivate, and remove saved providers.
+- **Automatic provider selection** — a newly added provider is selected automatically.
+- **Channel browser** — browse channel groups, channel names, and available logos.
+- **Search** — find channels in your playlist.
+- **EPG support** — configure an XMLTV EPG URL; the playlist `x-tvg-url` value can be used as a fallback.
+- **Premium player interface** — fullscreen playback, playback controls, a themed progress line, and quality/audio controls UI.
+- **Playback engine** — powered by AndroidX Media3 / ExoPlayer.
+- **Picture-in-Picture** — use PiP where supported by the device and Android version.
+- **Theme options** — choose from the app's available dark colour themes.
+- **Android TV support** — includes Leanback support and TV-oriented activity resources.
+- **Automatic GitHub builds** — GitHub Actions builds APKs and publishes a GitHub Release when the workflow succeeds.
 
-### Requirements
-- Android Studio Hedgehog (2023.1.1) or newer
-- JDK 17
-- Android SDK with API 34
+## 🎬 Playback formats
 
-### Clone & Build
+The project includes Media3 playback modules for:
+
+| Format / source | Module |
+|---|---|
+| HLS (`.m3u8`) | Media3 HLS |
+| MPEG-DASH (`.mpd`) | Media3 DASH |
+| SmoothStreaming | Media3 SmoothStreaming |
+| RTSP | Media3 RTSP |
+| Progressive media (for example MP4) | Media3 ExoPlayer |
+
+Actual playback depends on the stream, codecs, DRM configuration, network, and device compatibility.
+
+## 📺 Player experience
+
+The player layout is designed around a clean, dark fullscreen presentation with:
+
+- Channel title and playback information.
+- Center play/pause and skip controls.
+- Bottom timeline with the selected app theme colour.
+- Quick access to player options, including quality/audio UI.
+- EPG information when enabled and available from the provider.
+- Buffering and playback error handling.
+
+Some advanced stream options depend on the stream's available tracks and metadata. A control being visible does not guarantee that every stream offers that option.
+
+## 🧰 Tech stack
+
+- Java
+- Android SDK / AndroidX
+- AndroidX Media3 1.4.1
+- Material Components
+- RecyclerView and ConstraintLayout
+- OkHttp
+- Glide
+- Room
+- Gson
+- XMLTV parsing
+
+## 📦 App information
+
+| Item | Value |
+|---|---|
+| App name | NEX PLAYER+ |
+| Application ID | `com.nex.player.ssk` |
+| Minimum Android | Android 5.0 (API 21) |
+| Compile SDK | 35 |
+| Target SDK | 35 |
+| Java compatibility | Java 8 source/target; CI uses JDK 17 |
+| Android Gradle Plugin | 8.3.2 |
+| CI Gradle | 8.4 |
+
+## 🛠️ Getting started
+
+### Clone this repository
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/NexPlayerPlus.git
-cd NexPlayerPlus
-./gradlew assembleDebug
+git clone https://github.com/SSK4570/Play.git
+cd Play
 ```
 
-The APK will be at:
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
+### Open in Android Studio
 
-### Build Unsigned Release APK (no keystore needed)
+1. Install Android Studio and JDK 17.
+2. Open the cloned `Play` project folder.
+3. Allow Android Studio to sync the Gradle project and install the required Android SDK components.
+4. Select a phone or Android TV device/emulator and run the `app` configuration.
+
+### Build locally
+
+The GitHub Actions workflow uses Gradle 8.4. If Gradle 8.4 is installed locally, build a debug APK with:
+
 ```bash
-./gradlew assembleRelease
+gradle --no-daemon assembleDebug
 ```
 
-Output: `app/build/outputs/apk/release/app-release-unsigned.apk`
+> The repository's CI workflow installs Gradle directly, so it does not depend on a checked-in `gradle-wrapper.jar`.
 
-> **Note:** The release APK is intentionally built without a keystore so it can be distributed directly from GitHub. To install it, enable "Install from unknown sources" in your Android settings.
+## 📝 Playlist example
+
+Use your own authorized M3U playlist. A basic entry looks like this:
+
+```m3u
+#EXTM3U
+#EXTINF:-1 tvg-id="channel.id" tvg-name="Demo Channel" tvg-logo="https://example.com/logo.png" group-title="News",Demo Channel
+https://example.com/live/stream.m3u8
+```
+
+The parser also recognizes common playlist metadata such as `tvg-id`, `tvg-name`, `tvg-logo`, `group-title`, `x-tvg-url`, and stream request headers where provided by the playlist.
+
+### EPG
+
+When adding a provider, enter its XMLTV EPG URL if one is available. The app uses the provider's EPG URL first and can fall back to the playlist's `x-tvg-url` metadata. EPG information is only shown when matching programme data is present and the EPG setting is enabled.
+
+## 📁 Project layout
+
+```text
+Play/
+├── .github/
+│   └── workflows/
+│       └── android-release.yml
+├── app/
+│   ├── build.gradle
+│   └── src/main/
+│       ├── java/com/nex/player/ssk/
+│       │   ├── player/       # Media3 player activity
+│       │   ├── provider/     # Provider management, cache, EPG parser
+│       │   ├── ui/           # Home, channel list, settings and adapters
+│       │   └── utils/        # Models, M3U parser, preferences and themes
+│       ├── res/              # Layouts, drawables, icons and themes
+│       └── AndroidManifest.xml
+├── build.gradle
+├── settings.gradle
+├── README.md
+└── LICENSE
+```
+
+## ⚠️ Disclaimer
+
+NEX PLAYER+ is a media-player application. It does not host, provide, endorse, or verify any playlist, channel, stream, or programme. Users are responsible for the playlists and URLs they add and must ensure they have the legal right to access and use that content. The project authors are not responsible for third-party streams or user-supplied content.
+
+## 📄 License
+
+This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
-## GitHub Actions CI
+<div align="center">
 
-Every push to `main`/`master` automatically builds both Debug and Release APKs. Download them from the **Actions** tab → latest workflow run → Artifacts.
+### MADE BY [@SSK4570](https://github.com/SSK4570) ❤️
 
-To create a release with APK attached:
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+**NEX PLAYER+** · [github.com/SSK4570/Play](https://github.com/SSK4570/Play)
 
----
-
-## Project Structure
-
-```
-app/src/main/java/com/nex/player/ssk/
-├── ui/
-│   ├── SplashActivity.java          # Launch screen
-│   ├── MainActivity.java            # Home: Live stream button
-│   ├── ChannelListActivity.java     # Group + channel browser
-│   ├── ChannelAdapter.java          # Channel RecyclerView adapter
-│   ├── GroupAdapter.java            # Group RecyclerView adapter
-│   ├── ProviderListAdapter.java     # Provider list adapter
-│   └── SettingsActivity.java        # App settings
-├── provider/
-│   ├── AddProviderActivity.java     # Add M3U URL or file
-│   └── ChannelCache.java            # Channel JSON cache
-├── player/
-│   └── PlayerActivity.java          # ExoPlayer with DRM + EPG UI
-└── utils/
-    ├── Channel.java                 # Channel data model
-    ├── Provider.java                # Provider data model
-    ├── M3UParser.java               # M3U/M3U8 parser
-    └── AppPrefs.java                # SharedPreferences helper
-```
-
----
-
-## M3U Attribute Reference
-
-NEX PLAYER+ reads these attributes from your M3U playlist:
-
-```
-#EXTINF:-1 tvg-id="channel.id" tvg-name="Channel Name" tvg-logo="http://logo.url/img.png" group-title="Group" user-agent="Mozilla/5.0" referrer="http://site.com" origin="http://site.com" tvg-cookie="session=abc" drm-license="https://license.server/widevine",Channel Display Name
-http://stream.url/live.m3u8
-```
-
-ClearKey DRM keys are set programmatically via channel extras.
-
----
-
-## EPG Support
-
-Add an XMLTV EPG URL when adding your playlist. The app fetches and parses EPG data to show:
-- Current show title below channel name in the list
-- EPG progress bar in the player
-- Show time range in the channel list
-
----
-
-## Disclaimer
-
-This app does not provide any streams, channels, or content. You must supply your own legal IPTV playlist. The developers are not responsible for any content accessed through this app.
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) file.
+</div>

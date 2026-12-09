@@ -80,14 +80,6 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp">
 
-            <ImageButton
-                android:id="@+id/btnBack"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:src="@drawable/ic_arrow_back"
-                android:tint="#FFFFFF"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-
             <!-- Channel info -->
             <LinearLayout
                 android:layout_width="0dp"
@@ -138,29 +130,6 @@
             </LinearLayout>
 
             <!-- Right buttons -->
-            <ImageButton
-                android:id="@+id/btnPip"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@drawable/ic_pip"
-                android:tint="#FFFFFF"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-
-            <ImageButton
-                android:id="@+id/btnAspect"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@drawable/ic_fullscreen"
-                android:tint="#FFFFFF"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-
-            <ImageButton
-                android:id="@+id/btnMore"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@drawable/ic_more_vert"
-                android:tint="#FFFFFF"
-                android:background="?attr/selectableItemBackgroundBorderless" />
 
         </LinearLayout>
 
@@ -207,7 +176,8 @@
                 android:max="100"
                 android:progress="100"
                 android:progressTint="@color/colorPrimary"
-                android:progressBackgroundTint="#55FFFFFF" />
+                android:secondaryProgressTint="@color/colorPrimary"
+                android:progressBackgroundTint="#35FFFFFF" />
             <TextView android:id="@+id/tvLiveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIVE" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" />
         </LinearLayout>
 
@@ -217,14 +187,14 @@
             android:layout_height="58dp"
             android:orientation="horizontal"
             android:gravity="center"
-            android:weightSum="7"
+            android:weightSum="6"
             android:paddingStart="6dp"
             android:paddingEnd="6dp">
             <TextView android:id="@+id/btnLockControls" style="@style/PlayerToolControl" android:text="▣" />
-            <TextView android:id="@+id/btnFitControls" style="@style/PlayerToolControl" android:text="▣" />
+            <TextView android:id="@+id/btnFitControls" style="@style/PlayerToolControl" android:text="FIT" />
             <TextView android:id="@+id/btnChannelInfo" style="@style/PlayerToolControl" android:text="☷" />
             <TextView android:id="@+id/btnCaptions" style="@style/PlayerToolControl" android:text="CC" />
-            <TextView android:id="@+id/btnQualityAudio" style="@style/PlayerToolControl" android:text="⚙" />
+            <TextView android:id="@+id/btnQualityAudio" style="@style/PlayerToolControl" android:text="♫" />
             <TextView android:id="@+id/btnPipBottom" style="@style/PlayerToolControl" android:text="▣" />
             <TextView android:id="@+id/btnFullscreenBottom" style="@style/PlayerToolControl" android:text="⛶" />
         </LinearLayout>
