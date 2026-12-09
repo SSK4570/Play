@@ -135,6 +135,41 @@ public class PlayerActivity extends AppCompatActivity {
         findViewById(R.id.btnAspect).setOnClickListener(v -> cycleAspectRatio());
         findViewById(R.id.btnMore).setOnClickListener(v -> showStreamInfo());
         findViewById(R.id.btnRetry).setOnClickListener(v -> retryPlay());
+
+        // Premium transport controls
+        findViewById(R.id.btnPlayPause).setOnClickListener(v -> {
+            if (player == null) return;
+            if (player.isPlaying()) player.pause(); else player.play();
+            ((TextView) v).setText(player.isPlaying() ? "Ⅱ" : "▶");
+            showControlsOverlay();
+        });
+        findViewById(R.id.btnRewind).setOnClickListener(v -> {
+            if (player != null && player.isCurrentMediaItemSeekable())
+                player.seekTo(Math.max(0, player.getCurrentPosition() - 10_000));
+            showControlsOverlay();
+        });
+        findViewById(R.id.btnForward).setOnClickListener(v -> {
+            if (player != null && player.isCurrentMediaItemSeekable())
+                player.seekTo(Math.min(player.getDuration(), player.getCurrentPosition() + 10_000));
+            showControlsOverlay();
+        });
+        findViewById(R.id.btnFitControls).setOnClickListener(v -> cycleAspectRatio());
+        findViewById(R.id.btnPipBottom).setOnClickListener(v -> enterPip());
+        findViewById(R.id.btnFullscreenBottom).setOnClickListener(v -> cycleAspectRatio());
+        findViewById(R.id.btnChannelInfo).setOnClickListener(v -> showStreamInfo());
+        findViewById(R.id.btnQualityAudio).setOnClickListener(v -> showQualityAudioPanel());
+        findViewById(R.id.btnCaptions).setOnClickListener(v -> showStreamInfo());
+        findViewById(R.id.btnLockControls).setOnClickListener(v -> {
+            hideControlsOverlay();
+            android.widget.Toast.makeText(this, "Controls hidden. Tap the screen to show controls.", android.widget.Toast.LENGTH_SHORT).show();
+        });
+        int accent = ThemeManager.get(this).accent;
+        ProgressBar liveLine = findViewById(R.id.playerProgress);
+        if (liveLine != null) {
+            liveLine.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+            liveLine.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
+            liveLine.setProgress(78);
+        }
     }
 
     private void setupChannel() {
@@ -495,6 +530,84 @@ public class PlayerActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             enterPictureInPictureMode(
                     new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build());
+    }
+
+    private void showQualityAudioPanel() {
+        final int accent = ThemeManager.get(this).accent;
+        final android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setPadding(22, 18, 22, 18);
+        panel.setBackgroundColor(0xFF171717);
+
+        TextView title = new TextView(this);
+        title.setText("Quality & Audio");
+        title.setTextColor(0xFFFFFFFF);
+        title.setTextSize(18);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        panel.addView(title);
+
+        android.widget.LinearLayout tabs = new android.widget.LinearLayout(this);
+        tabs.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        tabs.setPadding(0, 16, 0, 14);
+        TextView video = new TextView(this);
+        video.setText("VIDEO");
+        video.setTextColor(0xFFFFFFFF);
+        video.setTextSize(13);
+        video.setTypeface(null, android.graphics.Typeface.BOLD);
+        video.setGravity(android.view.Gravity.CENTER);
+        video.setPadding(22, 13, 22, 13);
+        video.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
+        video.setBackground(getDrawable(R.drawable.bg_player_main_control));
+        TextView audio = new TextView(this);
+        audio.setText("AUDIO");
+        audio.setTextColor(0xFFCCCCCC);
+        audio.setTextSize(13);
+        audio.setGravity(android.view.Gravity.CENTER);
+        audio.setPadding(22, 13, 22, 13);
+        tabs.addView(video, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
+        tabs.addView(audio, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
+        panel.addView(tabs);
+
+        TextView selected = new TextView(this);
+        selected.setText("Auto  •  Adaptive");
+        selected.setTextColor(0xFFFFFFFF);
+        selected.setTextSize(14);
+        selected.setPadding(14, 14, 14, 14);
+        selected.setBackgroundColor(0xFF292929);
+        panel.addView(selected);
+
+        TextView detail = new TextView(this);
+        String resolution = "Direct broadcast stream · Native rendition";
+        if (player != null && player.getVideoFormat() != null) {
+            androidx.media3.common.Format f = player.getVideoFormat();
+            if (f.height > 0) resolution = "Current stream · " + f.height + "p";
+        }
+        detail.setText(resolution);
+        detail.setTextColor(0xFFAAAAAA);
+        detail.setTextSize(12);
+        detail.setPadding(14, 10, 14, 4);
+        panel.addView(detail);
+
+        video.setOnClickListener(v -> {
+            video.setTextColor(0xFFFFFFFF);
+            audio.setTextColor(0xFFCCCCCC);
+            selected.setText("Auto  •  Adaptive");
+            String current = "Direct broadcast stream · Native rendition";
+            if (player != null && player.getVideoFormat() != null && player.getVideoFormat().height > 0)
+                current = "Current stream · " + player.getVideoFormat().height + "p";
+            detail.setText(current);
+        });
+        audio.setOnClickListener(v -> {
+            audio.setTextColor(0xFFFFFFFF);
+            video.setTextColor(0xFFCCCCCC);
+            selected.setText("Default audio  •  Stream selected");
+            detail.setText("Audio tracks are supplied by the channel stream.");
+        });
+
+        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
+                .setView(panel)
+                .setPositiveButton("DONE", null)
+                .show();
     }
 
     private void showStreamInfo() {

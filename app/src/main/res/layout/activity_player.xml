@@ -170,7 +170,66 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- EPG info at bottom (like screenshot 6) -->
+        <!-- Center transport controls -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <TextView android:id="@+id/btnRewind" style="@style/PlayerRoundControl" android:text="↶ 10" />
+            <TextView android:id="@+id/btnPlayPause" style="@style/PlayerMainControl" android:text="▶" />
+            <TextView android:id="@+id/btnForward" style="@style/PlayerRoundControl" android:text="↷ 10" />
+        </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+        <!-- Premium live timeline: accent follows the selected app theme -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="4dp">
+            <TextView android:id="@+id/tvLiveElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIVE" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" />
+            <ProgressBar
+                android:id="@+id/playerProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="4dp"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:max="100"
+                android:progress="100"
+                android:progressTint="@color/colorPrimary"
+                android:progressBackgroundTint="#55FFFFFF" />
+            <TextView android:id="@+id/tvLiveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIVE" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Bottom quick controls -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:weightSum="7"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
+            <TextView android:id="@+id/btnLockControls" style="@style/PlayerToolControl" android:text="▣" />
+            <TextView android:id="@+id/btnFitControls" style="@style/PlayerToolControl" android:text="▣" />
+            <TextView android:id="@+id/btnChannelInfo" style="@style/PlayerToolControl" android:text="☷" />
+            <TextView android:id="@+id/btnCaptions" style="@style/PlayerToolControl" android:text="CC" />
+            <TextView android:id="@+id/btnQualityAudio" style="@style/PlayerToolControl" android:text="⚙" />
+            <TextView android:id="@+id/btnPipBottom" style="@style/PlayerToolControl" android:text="▣" />
+            <TextView android:id="@+id/btnFullscreenBottom" style="@style/PlayerToolControl" android:text="⛶" />
+        </LinearLayout>
+
+        <!-- EPG information strip -->
         <LinearLayout
             android:id="@+id/epgBar"
             android:layout_width="match_parent"
