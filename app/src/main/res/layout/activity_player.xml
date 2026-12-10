@@ -7,7 +7,7 @@
     android:keepScreenOn="true">
 
     <!-- ExoPlayer PlayerView -->
-    <androidx.media3.ui.PlayerView
+    <com.nex.player.ssk.player.DRMPlayer
         android:id="@+id/playerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
