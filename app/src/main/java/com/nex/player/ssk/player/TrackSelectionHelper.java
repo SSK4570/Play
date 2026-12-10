@@ -1,5 +1,7 @@
 package com.nex.player.ssk.player;
 
+import com.nex.player.ssk.R;
+
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;

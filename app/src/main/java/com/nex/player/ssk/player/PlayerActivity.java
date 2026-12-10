@@ -556,7 +556,7 @@ public class PlayerActivity extends AppCompatActivity {
         controlsLocked = true;
         controlsOverlay.setVisibility(View.GONE);
         controlsVisible = false;
-        View indicator = findViewById(R.id.ivLocked);
+        android.widget.ImageView indicator = findViewById(R.id.ivLocked);
         if (indicator != null) {
             indicator.setImageResource(R.drawable.ic_lock);
             indicator.setVisibility(View.VISIBLE);
@@ -570,7 +570,7 @@ public class PlayerActivity extends AppCompatActivity {
     private void unlockControls() {
         if (!controlsLocked) return;
         controlsLocked = false;
-        View indicator = findViewById(R.id.ivLocked);
+        android.widget.ImageView indicator = findViewById(R.id.ivLocked);
         if (indicator != null) indicator.setVisibility(View.GONE);
         View lockButton = findViewById(R.id.btnLockTop);
         if (lockButton instanceof android.widget.ImageButton) ((android.widget.ImageButton) lockButton).setImageResource(R.drawable.ic_lock);
