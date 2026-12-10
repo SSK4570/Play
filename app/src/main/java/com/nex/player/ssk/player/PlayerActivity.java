@@ -9,12 +9,14 @@ import android.os.Looper;
 import android.util.Base64;
 import android.util.Log;
 import android.util.Rational;
+import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
@@ -75,7 +77,13 @@ public class PlayerActivity extends AppCompatActivity {
     private boolean controlsVisible = false;
     private boolean controlsLocked = false;
     private boolean userSeeking = false;
-    private int aspectModeIndex = 0;
+    private int aspectModeIndex = 0;   // 0 = Fit (default), 1 = Fill, 2 = Zoom, 3 = Full
+    private static final String[] ASPECT_LABELS = {"Fit", "Fill", "Zoom", "Full"};
+    private TextView tvLiveElapsed, tvLiveLabel, btnFitLabel;
+    private ImageView btnMute, btnFullscreenIcon;
+    private boolean muted = false;
+    private static final int SEEK_MAX = 1000;
+    private GestureDetector gestureDetector;
     private final Runnable updateBufferProgress = new Runnable() {
         @Override public void run() {
             updateStreamProgress();
@@ -149,12 +157,31 @@ public class PlayerActivity extends AppCompatActivity {
             epgProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemeManager.get(this).accent));
         }
 
-        playerView.setOnTouchListener((v, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_UP) {
+        gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDown(MotionEvent e) { return true; }
+            @Override public boolean onSingleTapConfirmed(MotionEvent e) {
                 if (controlsLocked) unlockControls(); else toggleControls();
+                return true;
             }
-            return true;
+            @Override public boolean onDoubleTap(MotionEvent e) {
+                if (controlsLocked || player == null || !player.isCurrentMediaItemSeekable()) return true;
+                boolean right = e.getX() > playerView.getWidth() / 2f;
+                long target = player.getCurrentPosition() + (right ? 10_000 : -10_000);
+                long dur = player.getDuration();
+                if (dur != C.TIME_UNSET && dur > 0) target = Math.min(target, dur);
+                player.seekTo(Math.max(0, target));
+                Toast.makeText(PlayerActivity.this, right ? "+10s" : "-10s", Toast.LENGTH_SHORT).show();
+                return true;
+            }
         });
+        playerView.setOnTouchListener((v, e) -> { gestureDetector.onTouchEvent(e); return true; });
+        tvLiveElapsed     = findViewById(R.id.tvLiveElapsed);
+        tvLiveLabel       = findViewById(R.id.tvLiveLabel);
+        btnFitLabel       = findViewById(R.id.btnFitControls);
+        btnMute           = findViewById(R.id.btnMute);
+        btnFullscreenIcon = findViewById(R.id.btnFullscreenBottom);
+        int accentColor   = ThemeManager.get(this).accent;
+        ((TextView) tvLiveLabel).setBackgroundTintList(android.content.res.ColorStateList.valueOf(accentColor));
         findViewById(R.id.btnPlayerBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnPipTop).setOnClickListener(v -> enterPip());
         findViewById(R.id.btnTopChannels).setOnClickListener(v -> showChannelPicker());
@@ -180,7 +207,20 @@ public class PlayerActivity extends AppCompatActivity {
                 player.seekTo(Math.min(player.getDuration(), player.getCurrentPosition() + 10_000));
             showControlsOverlay();
         });
-        findViewById(R.id.btnFitControls).setOnClickListener(v -> showAspectModeDialog());
+        // Always start in Fit; each tap cycles Fit -> Fill -> Zoom -> Full -> Fit
+        applyAspectMode(0, false);
+        btnFitLabel.setOnClickListener(v -> {
+            applyAspectMode((aspectModeIndex + 1) % ASPECT_LABELS.length, true);
+            showControlsOverlay();
+        });
+        btnFitLabel.setOnLongClickListener(v -> { showAspectModeDialog(); return true; });
+        btnMute.setOnClickListener(v -> {
+            if (player == null) return;
+            muted = !muted;
+            player.setVolume(muted ? 0f : 1f);
+            btnMute.setImageResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
+            showControlsOverlay();
+        });
         findViewById(R.id.btnFullscreenBottom).setOnClickListener(v -> toggleImmersiveMode());
         findViewById(R.id.btnQualityAudio).setOnClickListener(v -> {
             if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showSettingsDialog();
@@ -196,25 +236,37 @@ public class PlayerActivity extends AppCompatActivity {
         });
         playerProgress = findViewById(R.id.playerProgress);
         if (playerProgress != null) {
-            playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF0000));
-            playerProgress.setSecondaryProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF0000));
-            playerProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
+            playerProgress.setMax(SEEK_MAX);
+            playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(accentColor));
+            if (playerProgress instanceof android.widget.SeekBar)
+                ((android.widget.SeekBar) playerProgress).setThumbTintList(android.content.res.ColorStateList.valueOf(accentColor));
             playerProgress.setProgress(0);
             playerProgress.setSecondaryProgress(0);
             if (playerProgress instanceof android.widget.SeekBar) {
                 ((android.widget.SeekBar) playerProgress).setOnSeekBarChangeListener(
                     new android.widget.SeekBar.OnSeekBarChangeListener() {
                         @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
-                            if (fromUser) userSeeking = true;
+                            if (fromUser) {
+                                userSeeking = true;
+                                if (player != null && player.isCurrentMediaItemSeekable()) {
+                                    long d = player.getDuration();
+                                    if (d > 0 && d != C.TIME_UNSET)
+                                        updateTimeLabels((d * progress) / SEEK_MAX, d, false);
+                                }
+                            }
                         }
-                        @Override public void onStartTrackingTouch(android.widget.SeekBar bar) { userSeeking = true; }
+                        @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {
+                            userSeeking = true;
+                            handler.removeCallbacks(hideControls);
+                        }
                         @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
                             if (player != null && player.isCurrentMediaItemSeekable()) {
                                 long duration = player.getDuration();
                                 if (duration > 0 && duration != C.TIME_UNSET)
-                                    player.seekTo((duration * bar.getProgress()) / 100L);
+                                    player.seekTo((duration * bar.getProgress()) / (long) SEEK_MAX);
                             }
                             userSeeking = false;
+                            showControlsOverlay();
                         }
                     });
             }
@@ -593,7 +645,8 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void updatePlayPauseButton() {
         View button = findViewById(R.id.btnPlayPause);
-        if (button instanceof TextView) ((TextView) button).setText(player != null && player.isPlaying() ? "Ⅱ" : "▶");
+        if (button instanceof ImageView) ((ImageView) button).setImageResource(
+                player != null && player.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
     }
 
     private void retryPlay() {
@@ -623,35 +676,37 @@ public class PlayerActivity extends AppCompatActivity {
         new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
                 .setTitle("Screen mode")
                 .setSingleChoiceItems(modes, aspectModeIndex, (dialog, which) -> {
-                    aspectModeIndex = which;
-                    applyAspectMode(which);
+                    applyAspectMode(which, true);
                     dialog.dismiss();
                 }).setNegativeButton("CANCEL", null).show();
     }
 
-    private void applyAspectMode(int mode) {
-        String label;
+    private void applyAspectMode(int mode, boolean announce) {
+        aspectModeIndex = mode;
         switch (mode) {
-            case 0:
+            case 0:  // Fit - whole picture visible, original ratio
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                showSystemBars(); label = "Fit"; break;
-            case 1:
+                if (announce) showSystemBars(); break;
+            case 1:  // Fill - stretch to the screen
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
-                showSystemBars(); label = "Fill"; break;
-            case 2:
+                if (announce) showSystemBars(); break;
+            case 2:  // Zoom - crop to cover the screen, ratio kept
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                showSystemBars(); label = "Zoom"; break;
-            default:
+                if (announce) showSystemBars(); break;
+            default: // Full - zoom + hide system bars
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                hideSystemBars(); label = "Full"; break;
+                hideSystemBars(); break;
         }
-        android.widget.Toast.makeText(this, label + " mode", android.widget.Toast.LENGTH_SHORT).show();
+        if (btnFitLabel != null) btnFitLabel.setText(ASPECT_LABELS[mode]);
+        if (announce) Toast.makeText(this, ASPECT_LABELS[mode] + " mode", Toast.LENGTH_SHORT).show();
     }
 
     private void toggleImmersiveMode() {
         boolean hidden = (getWindow().getDecorView().getSystemUiVisibility()
                 & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
         if (hidden) showSystemBars(); else hideSystemBars();
+        if (btnFullscreenIcon != null) btnFullscreenIcon.setImageResource(
+                hidden ? R.drawable.ic_fullscreen : R.drawable.ic_fullscreen_exit);
         android.widget.Toast.makeText(this, hidden ? "Fullscreen off" : "Fullscreen on",
                 android.widget.Toast.LENGTH_SHORT).show();
     }
@@ -668,18 +723,34 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void updateStreamProgress() {
         if (player == null || playerProgress == null) return;
-        int buffered = Math.max(0, Math.min(100, player.getBufferedPercentage()));
-        playerProgress.setSecondaryProgress(buffered);
-        if (userSeeking) return;
         long duration = player.getDuration();
-        if (duration > 0 && duration != C.TIME_UNSET && player.isCurrentMediaItemSeekable()) {
-            int played = (int) Math.max(0, Math.min(100,
-                    (player.getCurrentPosition() * 100L) / duration));
-            playerProgress.setProgress(played);
+        boolean vod = player.isCurrentMediaItemSeekable() && duration > 0
+                && duration != C.TIME_UNSET && !player.isCurrentMediaItemLive();
+        playerProgress.setSecondaryProgress(Math.max(0, Math.min(SEEK_MAX, player.getBufferedPercentage() * (SEEK_MAX / 100))));
+        if (userSeeking) return;
+        if (vod) {
+            long pos = player.getCurrentPosition();
+            playerProgress.setProgress((int) Math.max(0, Math.min(SEEK_MAX, (pos * SEEK_MAX) / duration)));
+            updateTimeLabels(pos, duration, false);
         } else {
-            // Live streams stay pinned to LIVE; the secondary segment reflects actual buffered data.
-            playerProgress.setProgress(100);
+            // Live streams stay pinned to the live edge.
+            playerProgress.setProgress(SEEK_MAX);
+            updateTimeLabels(0, 0, true);
         }
+    }
+
+    private void updateTimeLabels(long pos, long duration, boolean live) {
+        if (tvLiveLabel != null) tvLiveLabel.setVisibility(live ? View.VISIBLE : View.GONE);
+        if (tvLiveElapsed == null) return;
+        tvLiveElapsed.setVisibility(live ? View.GONE : View.VISIBLE);
+        if (!live) tvLiveElapsed.setText(formatTime(pos) + "  ·  " + formatTime(duration));
+    }
+
+    private static String formatTime(long ms) {
+        long total = Math.max(0, ms) / 1000;
+        long h = total / 3600, m = (total % 3600) / 60, sec = total % 60;
+        return h > 0 ? String.format(Locale.US, "%d:%02d:%02d", h, m, sec)
+                     : String.format(Locale.US, "%02d:%02d", m, sec);
     }
 
     private void enterPip() {
@@ -845,6 +916,7 @@ public class PlayerActivity extends AppCompatActivity {
                     if (next.getUrl() != null && !next.getUrl().equals(channel.getUrl())) {
                         channel = next;
                         setupChannel();
+                        applyAspectMode(0, true);
                         if (player != null) { player.release(); player = null; }
                         errorOverlay.setVisibility(View.GONE);
                         initPlayer();
@@ -874,6 +946,6 @@ public class PlayerActivity extends AppCompatActivity {
     public void onPictureInPictureModeChanged(boolean inPip) {
         super.onPictureInPictureModeChanged(inPip);
         if (controlsOverlay != null)
-            controlsOverlay.setVisibility(inPip ? View.GONE : View.VISIBLE);
+            controlsOverlay.setVisibility(inPip || !controlsVisible ? View.GONE : View.VISIBLE);
     }
 }

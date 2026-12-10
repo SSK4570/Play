@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<style name="PlayerToolControl"><item name="android:layout_width">0dp</item><item name="android:layout_height">match_parent</item><item name="android:layout_weight">1</item><item name="android:gravity">center</item><item name="android:textColor">#FFFFFFFF</item><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item><item name="android:background">?attr/selectableItemBackgroundBorderless</item><item name="android:clickable">true</item><item name="android:focusable">true</item><item name="android:minWidth">40dp</item><item name="android:padding">4dp</item></style>
-<style name="PlayerRoundControl"><item name="android:layout_width">44dp</item><item name="android:layout_height">44dp</item><item name="android:layout_marginStart">18dp</item><item name="android:layout_marginEnd">18dp</item><item name="android:gravity">center</item><item name="android:textColor">#FFFFFFFF</item><item name="android:textSize">18sp</item><item name="android:textStyle">bold</item><item name="android:background">@drawable/bg_player_round_control</item><item name="android:clickable">true</item><item name="android:focusable">true</item></style>
-<style name="PlayerMainControl" parent="PlayerRoundControl"><item name="android:layout_width">58dp</item><item name="android:layout_height">58dp</item><item name="android:textSize">28sp</item><item name="android:elevation">8dp</item><item name="android:background">@drawable/bg_player_main_control</item></style>
+    <!-- Small icon button in the player's bottom tool row -->
+    <style name="PlayerToolIcon">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">#FFFFFFFF</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <!-- Round glass button used for the seek buttons -->
+    <style name="PlayerSeekButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginStart">28dp</item>
+        <item name="android:layout_marginEnd">28dp</item>
+        <item name="android:background">@drawable/bg_player_glass_circle</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>
