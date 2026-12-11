@@ -295,7 +295,7 @@ public class ChannelListActivity extends AppCompatActivity {
         groups.addAll(groupedChannels.keySet());
 
         Map<String, Integer> countMap = new HashMap<>();
-        countMap.put(GROUP_RECENT, Math.min(20, channels.size()));
+        countMap.put(GROUP_RECENT, AppPrefs.get(this).resolveRecent(channels).size());
         countMap.put(GROUP_ALL,    channels.size());
         for (Map.Entry<String, List<Channel>> e : groupedChannels.entrySet())
             countMap.put(e.getKey(), e.getValue().size());
@@ -309,14 +309,9 @@ public class ChannelListActivity extends AppCompatActivity {
     private void showChannelsForGroup(String group) {
         List<Channel> channels;
         if (GROUP_RECENT.equals(group)) {
-            List<String> recentNames = AppPrefs.get(this).getRecentChannelNames();
-            List<Channel> recentList = new ArrayList<>();
-            for (String name : recentNames)
-                for (Channel ch : allChannels)
-                    if (name.equals(ch.getName())) { recentList.add(ch); break; }
-            channels = recentList.isEmpty()
-                    ? allChannels.subList(0, Math.min(20, allChannels.size()))
-                    : recentList;
+            channels = AppPrefs.get(this).resolveRecent(allChannels);
+            if (channels.isEmpty())
+                Toast.makeText(this, "No recent channels yet — play a channel and it appears here", Toast.LENGTH_SHORT).show();
         } else if (GROUP_ALL.equals(group)) {
             channels = allChannels;
         } else {
@@ -340,6 +335,15 @@ public class ChannelListActivity extends AppCompatActivity {
         if (et != null) et.setText("");
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (allChannels == null || allChannels.isEmpty()) return;
+        if (searchBar.getVisibility() == View.VISIBLE) return;
+        if (currentGroup == null) displayChannels(allChannels);
+        else if (GROUP_RECENT.equals(currentGroup)) showChannelsForGroup(GROUP_RECENT);
+    }
+
     private void showEmpty() {
         emptyState.setVisibility(View.VISIBLE);
         rvGroups.setVisibility(View.GONE);
@@ -347,7 +351,6 @@ public class ChannelListActivity extends AppCompatActivity {
     }
 
     private void openPlayer(Channel channel) {
-        AppPrefs.get(this).addRecentChannel(channel.getName());
         startActivity(new Intent(this, PlayerActivity.class)
                 .putExtra(PlayerActivity.EXTRA_CHANNEL, channel));
     }

@@ -83,7 +83,6 @@ public class TvMainActivity extends AppCompatActivity {
         rvGroups.setAdapter(groupAdapter);
 
         channelAdapter = new ChannelAdapter(new ArrayList<>(), ch -> {
-            AppPrefs.get(this).addRecentChannel(ch.getName());
             startActivity(new Intent(this, PlayerActivity.class)
                     .putExtra(PlayerActivity.EXTRA_CHANNEL, ch));
         });
@@ -152,7 +151,7 @@ public class TvMainActivity extends AppCompatActivity {
         groups.add(GROUP_RECENT); groups.add(GROUP_ALL);
         groups.addAll(groupedChannels.keySet());
         Map<String, Integer> countMap = new HashMap<>();
-        countMap.put(GROUP_RECENT, Math.min(20, channels.size()));
+        countMap.put(GROUP_RECENT, AppPrefs.get(this).resolveRecent(channels).size());
         countMap.put(GROUP_ALL,    channels.size());
         for (Map.Entry<String, List<Channel>> e : groupedChannels.entrySet())
             countMap.put(e.getKey(), e.getValue().size());
@@ -164,10 +163,7 @@ public class TvMainActivity extends AppCompatActivity {
     private void showChannelsForGroup(String group) {
         List<Channel> channels;
         if (GROUP_RECENT.equals(group)) {
-            List<String> names = AppPrefs.get(this).getRecentChannelNames();
-            List<Channel> list = new ArrayList<>();
-            for (String n : names) for (Channel c : allChannels) if (n.equals(c.getName())) { list.add(c); break; }
-            channels = list.isEmpty() ? allChannels.subList(0, Math.min(20, allChannels.size())) : list;
+            channels = AppPrefs.get(this).resolveRecent(allChannels);
         } else if (GROUP_ALL.equals(group)) {
             channels = allChannels;
         } else {

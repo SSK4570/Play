@@ -1,6 +1,22 @@
 package com.nex.player.ssk.player;
 
+import android.app.Dialog;
 import android.app.PictureInPictureParams;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -28,7 +44,12 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.media3.common.Tracks;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import androidx.core.graphics.ColorUtils;
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackParameters;
+import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
@@ -113,6 +134,7 @@ public class PlayerActivity extends AppCompatActivity {
         setContentView(R.layout.activity_player);
         channel = (Channel) getIntent().getSerializableExtra(EXTRA_CHANNEL);
         if (channel == null) { finish(); return; }
+        AppPrefs.get(this).addRecentChannel(channel);   // every channel that plays goes to Recent
         initViews();
         setupChannel();
         initPlayer();
@@ -152,6 +174,11 @@ public class PlayerActivity extends AppCompatActivity {
         btnFullscreen        = findViewById(R.id.btnFullscreen);
         seekBar              = findViewById(R.id.seekBar);
 
+        // Seek bar line + thumb follow the selected app theme
+        ThemeManager.Palette pal = ThemeManager.get(this);
+        seekBar.setProgressTintList(ColorStateList.valueOf(pal.accent));
+        seekBar.setThumbTintList(ColorStateList.valueOf(pal.accent));
+
         // Resize mode (Fit / Fill / Zoom) — remembered between sessions
         resizeIndex = Math.max(0, Math.min(2, AppPrefs.get(this).getResizeMode()));
         applyResizeMode();
@@ -163,7 +190,7 @@ public class PlayerActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> onBackPressed());
         findViewById(R.id.btnPip).setOnClickListener(v -> enterPip());
         btnAspectLabel.setOnClickListener(v -> { cycleAspectRatio(); keepControlsAlive(); });
-        findViewById(R.id.btnMore).setOnClickListener(v -> { showStreamInfo(); keepControlsAlive(); });
+        findViewById(R.id.btnMore).setOnClickListener(v -> { showSpeedSheet(); keepControlsAlive(); });
         findViewById(R.id.btnRetry).setOnClickListener(v -> retryPlay());
 
         btnPlayPause.setOnClickListener(v -> { togglePlayPause(); keepControlsAlive(); });
@@ -171,7 +198,7 @@ public class PlayerActivity extends AppCompatActivity {
         findViewById(R.id.btnForward).setOnClickListener(v -> { seekBy(15_000); keepControlsAlive(); });
         findViewById(R.id.btnCc).setOnClickListener(v -> { toggleSubtitles(); keepControlsAlive(); });
         btnVolume.setOnClickListener(v -> { toggleMute(); keepControlsAlive(); });
-        findViewById(R.id.btnQuality).setOnClickListener(v -> { showQualityDialog(); keepControlsAlive(); });
+        findViewById(R.id.btnQuality).setOnClickListener(v -> { showTrackSheet(false); keepControlsAlive(); });
         btnFullscreen.setOnClickListener(v -> { toggleFullscreenOrientation(); keepControlsAlive(); });
         btnLock.setOnClickListener(v -> toggleLock());
 
@@ -617,37 +644,336 @@ public class PlayerActivity extends AppCompatActivity {
         Toast.makeText(this, disabled ? "Subtitles on" : "Subtitles off", Toast.LENGTH_SHORT).show();
     }
 
-    private void showQualityDialog() {
-        if (player == null || trackSelector == null) return;
-        TreeSet<Integer> heights = new TreeSet<>();
-        for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
-            if (g.getType() != C.TRACK_TYPE_VIDEO) continue;
-            for (int i = 0; i < g.length; i++)
-                if (g.isTrackSupported(i) && g.getTrackFormat(i).height > 0)
-                    heights.add(g.getTrackFormat(i).height);
+    // ── Themed side sheets: Video / Audio quality + playback speed ───────────
+
+    private static final class TrackEntry {
+        Tracks.Group group; int index; Format format;
+    }
+
+    private float dp() { return getResources().getDisplayMetrics().density; }
+
+    private Dialog newSheet(View content, ThemeManager.Palette p) {
+        float d = dp();
+        Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(p.card);
+        float r = 28 * d;
+        bg.setCornerRadii(landscape
+                ? new float[]{r, r, 0, 0, 0, 0, r, r}      // right-side sheet
+                : new float[]{r, r, r, r, 0, 0, 0, 0});    // bottom sheet in portrait
+        content.setBackground(bg);
+        dlg.setContentView(content);
+        Window w = dlg.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            int width  = landscape ? (int) Math.min(380 * d, dm.widthPixels * 0.55f)
+                                   : ViewGroup.LayoutParams.MATCH_PARENT;
+            int height = landscape ? ViewGroup.LayoutParams.MATCH_PARENT
+                                   : (int) (dm.heightPixels * 0.6f);
+            w.setLayout(width, height);
+            w.setGravity(landscape ? Gravity.END : Gravity.BOTTOM);
+            w.setDimAmount(0.45f);
         }
-        if (heights.isEmpty()) {
-            Toast.makeText(this, "No quality options for this stream", Toast.LENGTH_SHORT).show();
+        dlg.setCanceledOnTouchOutside(true);
+        dlg.setOnDismissListener(x -> keepControlsAlive());
+        return dlg;
+    }
+
+    private void showSheet(Dialog dlg) {
+        dlg.show();
+        Window w = dlg.getWindow();
+        if (w != null) {
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+            if (c != null) c.hide(WindowInsetsCompat.Type.systemBars());
+        }
+        handler.removeCallbacks(hideControls);
+    }
+
+    private LinearLayout newSheetRoot() {
+        float d = dp();
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding((int) (16 * d), (int) (10 * d), (int) (16 * d), (int) (8 * d));
+        return root;
+    }
+
+    private void addHandle(LinearLayout root, ThemeManager.Palette p) {
+        float d = dp();
+        View h = new View(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(ColorUtils.setAlphaComponent(p.muted, 130));
+        g.setCornerRadius(4 * d);
+        h.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (40 * d), (int) (4 * d));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.bottomMargin = (int) (14 * d);
+        root.addView(h, lp);
+    }
+
+    private void addRow(LinearLayout list, ThemeManager.Palette p, String primary, String secondary,
+                        boolean selected, Runnable onClick) {
+        float d = dp();
+        SpannableStringBuilder sb = new SpannableStringBuilder(primary);
+        sb.setSpan(new StyleSpan(Typeface.BOLD), 0, primary.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new ForegroundColorSpan(selected ? p.accent : Color.WHITE),
+                0, primary.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (secondary != null && !secondary.isEmpty()) {
+            int st = sb.length();
+            sb.append("  \u2022  ").append(secondary);
+            sb.setSpan(new ForegroundColorSpan(p.muted), st, sb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        TextView row = new TextView(this);
+        row.setText(sb);
+        row.setTextSize(17);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinHeight((int) (56 * d));
+        row.setPadding((int) (12 * d), 0, (int) (12 * d), 0);
+        row.setBackgroundResource(android.R.drawable.list_selector_background);
+        row.setOnClickListener(v -> onClick.run());
+        list.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void showSpeedSheet() {
+        if (player == null) return;
+        final ThemeManager.Palette p = ThemeManager.get(this);
+        float d = dp();
+        LinearLayout root = newSheetRoot();
+        addHandle(root, p);
+
+        TextView title = new TextView(this);
+        title.setText("Playback speed");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(18);
+        title.setTypeface(title.getTypeface(), Typeface.BOLD);
+        title.setPadding((int) (12 * d), 0, 0, (int) (8 * d));
+        root.addView(title);
+
+        ScrollView sv = new ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+        root.addView(sv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        final Dialog dlg = newSheet(root, p);
+        float cur = player.getPlaybackParameters().speed;
+        float[] speeds = {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f};
+        for (float sp : speeds) {
+            String label = sp == 1f ? "Normal" : (sp + "x").replace(".0x", "x");
+            boolean sel = Math.abs(cur - sp) < 0.01f;
+            addRow(list, p, label, sp == 1f ? "1x" : null, sel, () -> {
+                player.setPlaybackParameters(new PlaybackParameters(sp));
+                dlg.dismiss();
+            });
+        }
+        showSheet(dlg);
+    }
+
+    /** Video / Audio sheet (quality + audio track picker). */
+    private void showTrackSheet(boolean startOnAudio) {
+        if (player == null || trackSelector == null) return;
+        final ThemeManager.Palette p = ThemeManager.get(this);
+        float d = dp();
+        LinearLayout root = newSheetRoot();
+        addHandle(root, p);
+
+        // Segmented toggle: Video | Audio
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setPadding((int) (4 * d), (int) (4 * d), (int) (4 * d), (int) (4 * d));
+        GradientDrawable tabsBg = new GradientDrawable();
+        tabsBg.setColor(ColorUtils.blendARGB(p.card, Color.WHITE, 0.14f));
+        tabsBg.setCornerRadius(30 * d);
+        tabs.setBackground(tabsBg);
+        final TextView tabVideo = new TextView(this);
+        final TextView tabAudio = new TextView(this);
+        for (TextView t : new TextView[]{tabVideo, tabAudio}) {
+            t.setGravity(Gravity.CENTER);
+            t.setTextSize(16);
+            t.setTypeface(t.getTypeface(), Typeface.BOLD);
+            tabs.addView(t, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
+        }
+        tabVideo.setText("Video");
+        tabAudio.setText("Audio");
+        LinearLayout.LayoutParams tabsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tabsLp.bottomMargin = (int) (8 * d);
+        root.addView(tabs, tabsLp);
+
+        ScrollView sv = new ScrollView(this);
+        final LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+        root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        final Dialog dlg = newSheet(root, p);
+        final Runnable[] render = new Runnable[1];
+        final boolean[] audioTab = {startOnAudio};
+        render[0] = () -> {
+            styleTab(tabVideo, !audioTab[0], p);
+            styleTab(tabAudio, audioTab[0], p);
+            list.removeAllViews();
+            if (audioTab[0]) fillAudioList(list, p, dlg); else fillVideoList(list, p, dlg);
+        };
+        tabVideo.setOnClickListener(v -> { audioTab[0] = false; render[0].run(); });
+        tabAudio.setOnClickListener(v -> { audioTab[0] = true;  render[0].run(); });
+        render[0].run();
+        showSheet(dlg);
+    }
+
+    private void styleTab(TextView t, boolean selected, ThemeManager.Palette p) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(26 * dp());
+        g.setColor(selected ? p.accent : Color.TRANSPARENT);
+        t.setBackground(g);
+        t.setTextColor(selected ? p.background : 0xFFD9D9D9);
+    }
+
+    private List<TrackEntry> collectTracks(int type) {
+        List<TrackEntry> out = new ArrayList<>();
+        for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
+            if (g.getType() != type) continue;
+            for (int i = 0; i < g.length; i++) {
+                if (!g.isTrackSupported(i)) continue;
+                TrackEntry e = new TrackEntry();
+                e.group = g; e.index = i; e.format = g.getTrackFormat(i);
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
+    private boolean hasOverrideOfType(int type) {
+        for (TrackSelectionOverride ov : trackSelector.getParameters().overrides.values())
+            if (ov.getType() == type) return true;
+        return false;
+    }
+
+    private boolean isOverridden(TrackEntry e) {
+        TrackSelectionOverride ov =
+                trackSelector.getParameters().overrides.get(e.group.getMediaTrackGroup());
+        return ov != null && ov.trackIndices.contains(e.index);
+    }
+
+    /** entry == null means Auto (clear the override for that track type). */
+    private void selectTrack(int type, TrackEntry entry) {
+        DefaultTrackSelector.Parameters.Builder b = trackSelector.buildUponParameters();
+        b.clearOverridesOfType(type);
+        b.setTrackTypeDisabled(type, false);
+        if (entry != null)
+            b.addOverride(new TrackSelectionOverride(entry.group.getMediaTrackGroup(), entry.index));
+        trackSelector.setParameters(b);
+    }
+
+    private static int bitrateOf(Format f) {
+        return f.averageBitrate != Format.NO_VALUE ? f.averageBitrate : f.bitrate;
+    }
+
+    private static String kbps(Format f) {
+        int br = bitrateOf(f);
+        return br > 0 ? (br / 1000) + " kbps" : null;
+    }
+
+    private static String videoCodec(Format f) {
+        String c = f.codecs != null ? f.codecs.toLowerCase(Locale.US) : "";
+        String m = f.sampleMimeType != null ? f.sampleMimeType : "";
+        if (c.startsWith("avc") || MimeTypes.VIDEO_H264.equals(m)) return "H.264";
+        if (c.startsWith("hev") || c.startsWith("hvc") || MimeTypes.VIDEO_H265.equals(m)) return "H.265";
+        if (c.startsWith("av01") || MimeTypes.VIDEO_AV1.equals(m)) return "AV1";
+        if (c.startsWith("vp09") || c.startsWith("vp9") || MimeTypes.VIDEO_VP9.equals(m)) return "VP9";
+        if (c.startsWith("vp8") || MimeTypes.VIDEO_VP8.equals(m)) return "VP8";
+        return m.startsWith("video/") ? m.substring(6).toUpperCase(Locale.US) : "";
+    }
+
+    private static String audioCodec(Format f) {
+        String c = f.codecs != null ? f.codecs.toLowerCase(Locale.US) : "";
+        String m = f.sampleMimeType != null ? f.sampleMimeType : "";
+        if (c.startsWith("mp4a") || MimeTypes.AUDIO_AAC.equals(m)) return "AAC";
+        if (c.startsWith("ec-3") || MimeTypes.AUDIO_E_AC3.equals(m)) return "E-AC-3";
+        if (c.startsWith("ac-3") || MimeTypes.AUDIO_AC3.equals(m)) return "AC-3";
+        if (c.startsWith("opus") || MimeTypes.AUDIO_OPUS.equals(m)) return "Opus";
+        if (MimeTypes.AUDIO_MPEG.equals(m)) return "MP3";
+        if (c.startsWith("vorbis") || MimeTypes.AUDIO_VORBIS.equals(m)) return "Vorbis";
+        if (c.startsWith("flac") || MimeTypes.AUDIO_FLAC.equals(m)) return "FLAC";
+        return m.startsWith("audio/") ? m.substring(6).toUpperCase(Locale.US) : "";
+    }
+
+    private static String channelLabel(int n) {
+        if (n <= 0) return "";
+        if (n == 1) return "Mono";
+        if (n == 2) return "Stereo";
+        if (n == 6) return "5.1";
+        if (n == 8) return "7.1";
+        return n + "ch";
+    }
+
+    private static String join(String... parts) {
+        StringBuilder sb = new StringBuilder();
+        for (String x : parts) {
+            if (x == null || x.isEmpty()) continue;
+            if (sb.length() > 0) sb.append("  \u2022  ");
+            sb.append(x);
+        }
+        return sb.toString();
+    }
+
+    private void fillVideoList(LinearLayout list, ThemeManager.Palette p, Dialog dlg) {
+        addRow(list, p, "Auto", "Adaptive", !hasOverrideOfType(C.TRACK_TYPE_VIDEO), () -> {
+            selectTrack(C.TRACK_TYPE_VIDEO, null);
+            dlg.dismiss();
+        });
+        List<TrackEntry> tracks = collectTracks(C.TRACK_TYPE_VIDEO);
+        java.util.Collections.sort(tracks, (x, y) -> x.format.height != y.format.height
+                ? Integer.compare(x.format.height, y.format.height)
+                : Integer.compare(bitrateOf(x.format), bitrateOf(y.format)));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (TrackEntry e : tracks) {
+            String res = e.format.height > 0 ? e.format.height + "p" : "Video";
+            String sec = join(videoCodec(e.format), kbps(e.format));
+            if (!seen.add(res + "|" + sec)) continue;
+            addRow(list, p, res, sec, isOverridden(e), () -> {
+                selectTrack(C.TRACK_TYPE_VIDEO, e);
+                dlg.dismiss();
+            });
+        }
+    }
+
+    private void fillAudioList(LinearLayout list, ThemeManager.Palette p, Dialog dlg) {
+        List<TrackEntry> tracks = collectTracks(C.TRACK_TYPE_AUDIO);
+        if (tracks.isEmpty()) {
+            TextView none = new TextView(this);
+            none.setText("No audio options for this stream");
+            none.setTextColor(p.muted);
+            none.setTextSize(15);
+            none.setPadding((int) (12 * dp()), (int) (16 * dp()), 0, 0);
+            list.addView(none);
             return;
         }
-        final List<Integer> values = new ArrayList<>();
-        final List<String> labels = new ArrayList<>();
-        labels.add("Auto"); values.add(0);
-        for (Integer h : heights.descendingSet()) { labels.add(h + "p"); values.add(h); }
-
-        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
-                .setTitle("Video quality")
-                .setItems(labels.toArray(new String[0]), (d, which) -> {
-                    int h = values.get(which);
-                    DefaultTrackSelector.Parameters.Builder b = trackSelector.buildUponParameters();
-                    if (h == 0) {
-                        b.setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE).setMinVideoSize(0, 0);
-                    } else {
-                        b.setMaxVideoSize(Integer.MAX_VALUE, h).setMinVideoSize(0, h);
-                    }
-                    trackSelector.setParameters(b);
-                })
-                .show();
+        addRow(list, p, "Auto", "Default", !hasOverrideOfType(C.TRACK_TYPE_AUDIO), () -> {
+            selectTrack(C.TRACK_TYPE_AUDIO, null);
+            dlg.dismiss();
+        });
+        int n = 1;
+        for (TrackEntry e : tracks) {
+            String name;
+            if (e.format.label != null && !e.format.label.isEmpty()) {
+                name = e.format.label;
+            } else if (e.format.language != null && !"und".equals(e.format.language)) {
+                name = new Locale(e.format.language).getDisplayLanguage();
+                if (name.isEmpty()) name = e.format.language;
+            } else {
+                name = "Track " + n;
+            }
+            n++;
+            String sec = join(audioCodec(e.format), channelLabel(e.format.channelCount), kbps(e.format));
+            addRow(list, p, name, sec, isOverridden(e), () -> {
+                selectTrack(C.TRACK_TYPE_AUDIO, e);
+                dlg.dismiss();
+            });
+        }
     }
 
     // ── Progress / time ──────────────────────────────────────────────────────

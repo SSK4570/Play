@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Thin 3dp line: the SeekBar is 28dp tall, so the track is inset 12.5dp top and bottom. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
-        <shape android:shape="rectangle">
-            <solid android:color="#66FFFFFF"/>
-            <size android:height="3dp"/>
-        </shape>
+        <inset android:insetTop="12.5dp" android:insetBottom="12.5dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#59FFFFFF"/>
+            </shape>
+        </inset>
     </item>
     <item android:id="@android:id/progress">
-        <clip>
-            <shape android:shape="rectangle">
-                <solid android:color="#FF0000"/>
-                <size android:height="3dp"/>
-            </shape>
-        </clip>
+        <inset android:insetTop="12.5dp" android:insetBottom="12.5dp">
+            <clip>
+                <shape android:shape="rectangle">
+                    <solid android:color="#FFFFFF"/>
+                </shape>
+            </clip>
+        </inset>
     </item>
 </layer-list>

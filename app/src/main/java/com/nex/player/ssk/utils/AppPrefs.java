@@ -114,13 +114,37 @@ public class AppPrefs {
         }
     }
 
-    public void addRecentChannel(String name) {
-        if (name == null || name.isEmpty()) return;
+    /** Recent entries are keyed by stream URL (falls back to name) so same-named channels stay distinct. */
+    private static String recentKey(Channel ch) {
+        if (ch.getUrl() != null && !ch.getUrl().isEmpty()) return ch.getUrl();
+        return ch.getName();
+    }
+
+    /** Called every time a channel starts playing. Newest first, no duplicates. */
+    public void addRecentChannel(Channel ch) {
+        if (ch == null) return;
+        String key = recentKey(ch);
+        if (key == null || key.isEmpty()) return;
         List<String> recent = getRecentChannelNames();
-        recent.remove(name);          // remove if already present
-        recent.add(0, name);          // add to front
-        if (recent.size() > MAX_RECENT) recent = recent.subList(0, MAX_RECENT);
+        recent.remove(key);
+        if (ch.getName() != null) recent.remove(ch.getName());   // drop old name-only entry
+        recent.add(0, key);
+        if (recent.size() > MAX_RECENT) recent = new ArrayList<>(recent.subList(0, MAX_RECENT));
         prefs.edit().putString(KEY_RECENT_CHANNELS, gson.toJson(recent)).apply();
+    }
+
+    /** The recent channels that exist in the currently loaded list, newest first. */
+    public List<Channel> resolveRecent(List<Channel> loaded) {
+        List<Channel> out = new ArrayList<>();
+        for (String key : getRecentChannelNames()) {
+            for (Channel ch : loaded) {
+                if (key.equals(recentKey(ch)) || key.equals(ch.getName())) {
+                    if (!out.contains(ch)) out.add(ch);
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     // ── Theme ─────────────────────────────────────────────────────────────
