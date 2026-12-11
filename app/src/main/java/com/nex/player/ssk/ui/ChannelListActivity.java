@@ -26,6 +26,7 @@ import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.provider.EpgParser;
 import com.nex.player.ssk.utils.M3UParser;
 import com.nex.player.ssk.utils.Provider;
+import com.nex.player.ssk.utils.ThemeManager;
 
 import java.io.InputStream;
 import java.net.URL;
@@ -135,20 +136,12 @@ public class ChannelListActivity extends AppCompatActivity {
         rvChannels.setVisibility(View.VISIBLE);
     }
 
-    /** Providers to show right now: every playlist in "All" mode, otherwise just the active one. */
+    /** Every playlist that is switched on is loaded together. */
     private List<Provider> selectedProviders() {
-        AppPrefs prefs = AppPrefs.get(this);
-        List<Provider> out = new ArrayList<>();
-        if (prefs.isViewAllPlaylists()) {
-            out.addAll(prefs.getProviders());
-        } else {
-            Provider p = prefs.getActiveProvider();
-            if (p != null) out.add(p);
-        }
-        return out;
+        return AppPrefs.get(this).getActiveProviders();
     }
 
-    /** Chip row: [All] [Playlist 1] [Playlist 2] ... — only shown when 2+ playlists exist. */
+    /** Chip row: [All] + one chip per playlist. Chips switch playlists on/off (multi-select). */
     private void buildPlaylistChips() {
         AppPrefs prefs = AppPrefs.get(this);
         List<Provider> all = prefs.getProviders();
@@ -156,18 +149,18 @@ public class ChannelListActivity extends AppCompatActivity {
         if (all.size() < 2) { playlistBar.setVisibility(View.GONE); return; }
         playlistBar.setVisibility(View.VISIBLE);
 
-        boolean viewAll = prefs.isViewAllPlaylists();
-        Provider active = prefs.getActiveProvider();
-
-        addChip("All (" + all.size() + ")", viewAll, () -> {
-            prefs.setViewAllPlaylists(true);
+        List<Long> active = prefs.getActiveProviderIds();
+        addChip("All (" + all.size() + ")", active.size() == all.size(), () -> {
+            prefs.setAllProvidersActive();
             reloadForPlaylistChange();
         });
         for (Provider p : all) {
-            boolean sel = !viewAll && active != null && active.getId() == p.getId();
+            boolean sel = active.contains(p.getId());
             addChip(p.getName().isEmpty() ? p.getDisplayUrl() : p.getName(), sel, () -> {
-                prefs.setViewAllPlaylists(false);
-                prefs.setActiveProviderId(p.getId());
+                if (!prefs.setProviderActive(p.getId(), !sel)) {
+                    Toast.makeText(this, "At least one playlist must stay active", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 reloadForPlaylistChange();
             });
         }
@@ -182,7 +175,12 @@ public class ChannelListActivity extends AppCompatActivity {
         chip.setTextSize(13);
         chip.setTextColor(selected ? 0xFFFFFFFF : 0xFFB5BCCB);
         chip.setTypeface(chip.getTypeface(), selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        chip.setBackgroundResource(selected ? R.drawable.bg_premium_pill : R.drawable.bg_premium_card);
+        ThemeManager.Palette pal = ThemeManager.get(this);
+        android.graphics.drawable.GradientDrawable cbg = new android.graphics.drawable.GradientDrawable();
+        cbg.setCornerRadius(24 * getResources().getDisplayMetrics().density);
+        cbg.setColor(selected ? pal.accent : pal.card);
+        chip.setBackground(cbg);
+        chip.setFocusable(true);
         int h = (int) (16 * getResources().getDisplayMetrics().density);
         int v = (int) (8 * getResources().getDisplayMetrics().density);
         chip.setPadding(h, v, h, v);
@@ -190,7 +188,7 @@ public class ChannelListActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginEnd((int) (8 * getResources().getDisplayMetrics().density));
         chip.setLayoutParams(lp);
-        chip.setOnClickListener(x -> { if (!selected) onClick.run(); });
+        chip.setOnClickListener(x -> onClick.run());
         playlistChips.addView(chip);
     }
 

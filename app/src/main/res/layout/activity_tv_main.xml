@@ -2,18 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/tvRoot"
     android:orientation="vertical"
     android:background="#000000">
 
     <!-- TV Toolbar -->
     <LinearLayout
+        android:id="@+id/tvToolbar"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="#0A0000"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp">
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp">
 
         <TextView
             android:id="@+id/tvAppTitle"
@@ -21,19 +23,64 @@
             android:layout_height="wrap_content"
             android:text="NEX PLAYER+"
             android:textColor="#FFFFFF"
-            android:textSize="20sp"
+            android:textSize="22sp"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="0.1"/>
+
+        <TextView
+            android:id="@+id/tvPlaylistInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:textColor="#CC0000"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium"/>
 
         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
 
         <TextView
+            android:id="@+id/btnTvAdd"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="LIVE TV"
-            android:textColor="#CC0000"
-            android:textSize="13sp"
-            android:fontFamily="sans-serif-medium"/>
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:text="+ ADD PROVIDER"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-bold"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <TextView
+            android:id="@+id/btnTvRefresh"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:gravity="center"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:text="REFRESH"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-bold"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <TextView
+            android:id="@+id/btnTvSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:gravity="center"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:text="SETTINGS"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-bold"
+            android:clickable="true"
+            android:focusable="true"/>
 
     </LinearLayout>
 
@@ -104,6 +151,18 @@
             android:paddingBottom="8dp"
             android:descendantFocusability="afterDescendants"
             android:scrollbars="none"/>
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="48dp"
+            android:text="No playlist yet.\nSelect  + ADD PROVIDER  at the top and press OK to add your M3U link."
+            android:textColor="#B0B0B0"
+            android:textSize="20sp"
+            android:lineSpacingExtra="8dp"
+            android:visibility="gone"/>
 
     </FrameLayout>
 

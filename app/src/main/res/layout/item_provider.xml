@@ -8,10 +8,10 @@
     android:paddingEnd="8dp"
     android:paddingTop="12dp"
     android:paddingBottom="12dp"
-    android:foreground="?attr/selectableItemBackground"
+    android:focusable="true"
     android:background="#161616">
 
-    <RadioButton
+    <CheckBox
         android:id="@+id/rbActive"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

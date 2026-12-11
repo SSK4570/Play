@@ -13,6 +13,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.LinearLayout;
@@ -70,6 +71,7 @@ import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.AppPrefs;
 import com.nex.player.ssk.utils.ThemeManager;
+import com.nex.player.ssk.utils.TvUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -109,6 +111,7 @@ public class PlayerActivity extends AppCompatActivity {
     private boolean controlsVisible = false;
     private boolean locked = false;        // starts OPEN (unlocked); tap lock icon to close it
     private boolean muted = false;
+    private boolean recentRecorded = false;
     private boolean userSeeking = false;
     private boolean landscape = true;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -134,7 +137,6 @@ public class PlayerActivity extends AppCompatActivity {
         setContentView(R.layout.activity_player);
         channel = (Channel) getIntent().getSerializableExtra(EXTRA_CHANNEL);
         if (channel == null) { finish(); return; }
-        AppPrefs.get(this).addRecentChannel(channel);   // every channel that plays goes to Recent
         initViews();
         setupChannel();
         initPlayer();
@@ -178,6 +180,18 @@ public class PlayerActivity extends AppCompatActivity {
         ThemeManager.Palette pal = ThemeManager.get(this);
         seekBar.setProgressTintList(ColorStateList.valueOf(pal.accent));
         seekBar.setThumbTintList(ColorStateList.valueOf(pal.accent));
+        seekBar.setKeyProgressIncrement(10);   // remote: each left/right = 1 %
+
+        // Android TV: every control is reachable with the D-pad and shows a themed focus ring.
+        TvUtil.focusify(pal.accent, 0, true, findViewById(R.id.btnBack), findViewById(R.id.btnPlayPause),
+                findViewById(R.id.btnReplay), findViewById(R.id.btnForward), findViewById(R.id.btnCc),
+                findViewById(R.id.btnMore), findViewById(R.id.btnVolume), findViewById(R.id.btnQuality),
+                findViewById(R.id.btnPip), findViewById(R.id.btnFullscreen), findViewById(R.id.btnLock));
+        TvUtil.focusify(pal.accent, 10, false, findViewById(R.id.btnAspect));
+        if (TvUtil.isTv(this)) {
+            findViewById(R.id.btnFullscreen).setVisibility(View.GONE);   // TV is always landscape
+            findViewById(R.id.btnPip).setVisibility(View.GONE);
+        }
 
         // Resize mode (Fit / Fill / Zoom) — remembered between sessions
         resizeIndex = Math.max(0, Math.min(2, AppPrefs.get(this).getResizeMode()));
@@ -204,8 +218,11 @@ public class PlayerActivity extends AppCompatActivity {
 
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
-                if (fromUser && player != null && player.getDuration() > 0)
-                    tvPosition.setText(formatTime(player.getDuration() * progress / 1000L));
+                if (fromUser && player != null && player.getDuration() > 0) {
+                    long target = player.getDuration() * progress / 1000L;
+                    tvPosition.setText(formatTime(target));
+                    if (!userSeeking) { player.seekTo(target); keepControlsAlive(); }   // remote key seek
+                }
             }
             @Override public void onStartTrackingTouch(SeekBar sb) {
                 userSeeking = true;
@@ -386,6 +403,11 @@ public class PlayerActivity extends AppCompatActivity {
                 if (state == Player.STATE_READY) {
                     errorOverlay.setVisibility(View.GONE);
                     updateBitrateInfo();
+                    // Recent is recorded when the channel really starts playing.
+                    if (!recentRecorded) {
+                        recentRecorded = true;
+                        AppPrefs.get(PlayerActivity.this).addRecentChannel(channel);
+                    }
                 }
             }
             @Override public void onIsPlayingChanged(boolean isPlaying) {
@@ -557,6 +579,8 @@ public class PlayerActivity extends AppCompatActivity {
         updatePlayPauseIcon();
         handler.removeCallbacks(hideControls);
         handler.postDelayed(hideControls, 4_000);
+        if (TvUtil.isTv(this) && !controlsOverlay.hasFocus() && !btnLock.hasFocus())
+            (locked ? btnLock : btnPlayPause).requestFocus();
     }
 
     private void hideControlsOverlay() {
@@ -584,6 +608,43 @@ public class PlayerActivity extends AppCompatActivity {
             Toast.makeText(this, "Screen unlocked", Toast.LENGTH_SHORT).show();
         }
         keepControlsAlive();
+    }
+
+    /** Remote control: OK / D-pad opens controls; left/right seek; media keys work everywhere. */
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                if (locked || player == null) return true;
+                if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY) player.play();
+                else if (keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE) player.pause();
+                else togglePlayPause();
+                updatePlayPauseIcon();
+                return true;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: if (!locked) seekBy(15_000); return true;
+            case KeyEvent.KEYCODE_MEDIA_REWIND:       if (!locked) seekBy(-5_000); return true;
+            default: break;
+        }
+        boolean nav = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+                || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
+        if (nav) {
+            if (locked) { showControlsOverlay(); return true; }        // only the lock button is usable
+            if (!controlsVisible) {
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT)  { seekBy(-10_000); return true; }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { seekBy(10_000);  return true; }
+                showControlsOverlay();
+                return true;
+            }
+            keepControlsAlive();
+        }
+        if (keyCode == KeyEvent.KEYCODE_BACK && TvUtil.isTv(this) && controlsVisible && !locked) {
+            hideControlsOverlay();                                      // first Back hides the controls
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     @Override
@@ -730,7 +791,8 @@ public class PlayerActivity extends AppCompatActivity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinHeight((int) (56 * d));
         row.setPadding((int) (12 * d), 0, (int) (12 * d), 0);
-        row.setBackgroundResource(android.R.drawable.list_selector_background);
+        row.setBackground(ThemeManager.accentRipple(p.accent));
+        row.setFocusable(true);
         row.setOnClickListener(v -> onClick.run());
         list.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

@@ -57,15 +57,20 @@ public class AppPrefs {
         provider.setId(System.currentTimeMillis());
         list.add(provider);
         saveProviders(list);
-        // Newly added playlists become the current provider automatically.
-        setActiveProviderId(provider.getId());
-        setViewAllPlaylists(false);
+        // Newly added playlists are switched on automatically (other active playlists stay active).
+        List<Long> ids = getActiveProviderIds();
+        if (!ids.contains(provider.getId())) ids.add(provider.getId());
+        saveActiveIds(ids);
     }
 
     public void removeProvider(long id) {
         List<Provider> list = getProviders();
         list.removeIf(p -> p.getId() == id);
         saveProviders(list);
+        List<Long> ids = getActiveProviderIds();
+        ids.remove(Long.valueOf(id));
+        if (ids.isEmpty() && !list.isEmpty()) ids.add(list.get(0).getId());
+        saveActiveIds(ids);
     }
 
     public boolean hasProviders() {
@@ -195,14 +200,59 @@ public class AppPrefs {
     }
 
 
-    // ── Multiple playlists: view all together ─────────────────────────────
-    private static final String KEY_VIEW_ALL_PLAYLISTS = "view_all_playlists";
+    // ── Multiple active playlists ─────────────────────────────────────────
+    private static final String KEY_ACTIVE_IDS = "active_provider_ids";
 
-    public boolean isViewAllPlaylists() {
-        return prefs.getBoolean(KEY_VIEW_ALL_PLAYLISTS, false) && getProviders().size() > 1;
+    private void saveActiveIds(List<Long> ids) {
+        prefs.edit().putString(KEY_ACTIVE_IDS, gson.toJson(ids)).apply();
     }
-    public void setViewAllPlaylists(boolean all) {
-        prefs.edit().putBoolean(KEY_VIEW_ALL_PLAYLISTS, all).apply();
+
+    /** Ids of every playlist that is switched on (existing playlists only, at least one if any exist). */
+    public List<Long> getActiveProviderIds() {
+        List<Provider> all = getProviders();
+        List<Long> out = new ArrayList<>();
+        String json = prefs.getString(KEY_ACTIVE_IDS, null);
+        if (json != null) {
+            try {
+                List<Long> saved = gson.fromJson(json, new TypeToken<List<Long>>() {}.getType());
+                if (saved != null) for (Long id : saved)
+                    for (Provider p : all) if (p.getId() == id && !out.contains(id)) out.add(id);
+            } catch (Exception ignored) {}
+        } else {
+            Provider legacy = getActiveProvider();           // old single-active setting
+            if (legacy != null) out.add(legacy.getId());
+        }
+        if (out.isEmpty() && !all.isEmpty()) out.add(all.get(0).getId());
+        return out;
+    }
+
+    public List<Provider> getActiveProviders() {
+        List<Long> ids = getActiveProviderIds();
+        List<Provider> out = new ArrayList<>();
+        for (Provider p : getProviders()) if (ids.contains(p.getId())) out.add(p);
+        return out;
+    }
+
+    public boolean isProviderActive(long id) {
+        return getActiveProviderIds().contains(id);
+    }
+
+    /** Turn a playlist on/off. The last active playlist cannot be switched off (returns false). */
+    public boolean setProviderActive(long id, boolean active) {
+        List<Long> ids = getActiveProviderIds();
+        if (active) { if (!ids.contains(id)) ids.add(id); }
+        else {
+            if (ids.size() <= 1 && ids.contains(id)) return false;
+            ids.remove(Long.valueOf(id));
+        }
+        saveActiveIds(ids);
+        return true;
+    }
+
+    public void setAllProvidersActive() {
+        List<Long> ids = new ArrayList<>();
+        for (Provider p : getProviders()) ids.add(p.getId());
+        saveActiveIds(ids);
     }
 
     // ── Player resize mode (0 = Fit, 1 = Fill, 2 = Zoom) ──────────────────

@@ -27,6 +27,7 @@ import java.util.List;
 import com.nex.player.ssk.utils.AppPrefs;
 import com.nex.player.ssk.utils.ThemeManager;
 import com.nex.player.ssk.utils.Provider;
+import com.nex.player.ssk.utils.TvUtil;
 
 
 public class SettingsActivity extends AppCompatActivity {
@@ -34,6 +35,7 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        TvUtil.applyOrientation(this);
         setContentView(R.layout.activity_settings);
         ThemeManager.applySystemBars(this);
         setupToolbar();
@@ -55,6 +57,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void setupToolbar() {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        TvUtil.focusify(ThemeManager.get(this).accent, 22, true, findViewById(R.id.btnBack));
     }
 
     // ── Provider ────────────────────────────────────────────────────────────
@@ -70,21 +73,29 @@ public class SettingsActivity extends AppCompatActivity {
             tvEmpty.setVisibility(View.GONE);
             rv.setVisibility(View.VISIBLE);
             rv.setLayoutManager(new LinearLayoutManager(this));
-            long activeId = AppPrefs.get(this).getActiveProviderId();
-            rv.setAdapter(new ProviderListAdapter(providers, activeId,
-                    provider -> activateProvider(provider),
+            rv.setAdapter(new ProviderListAdapter(providers,
+                    AppPrefs.get(this).getActiveProviderIds(), ThemeManager.get(this),
+                    provider -> toggleProvider(provider),
                     provider -> showProviderActions(provider)));
         }
         findViewById(R.id.btnAddProvider).setOnClickListener(v ->
                 startActivityForResult(new Intent(this, AddProviderActivity.class), 1));
     }
 
+    /** Tap a playlist to switch it on/off. Any number can be active; at least one stays on. */
+    private void toggleProvider(Provider provider) {
+        AppPrefs prefs = AppPrefs.get(this);
+        boolean nowActive = !prefs.isProviderActive(provider.getId());
+        if (!prefs.setProviderActive(provider.getId(), nowActive)) {
+            Toast.makeText(this, "At least one playlist must stay active", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, (nowActive ? "Active: " : "Off: ") + provider.getName(), Toast.LENGTH_SHORT).show();
+        setupProviderSection();
+    }
+
     private void activateProvider(Provider provider) {
-        AppPrefs.get(this).setActiveProviderId(provider.getId());
-        AppPrefs.get(this).setViewAllPlaylists(false);
-        // Clear cache so it reloads fresh
-        ChannelCache.clear(this, provider.getId());
-        Toast.makeText(this, "Activated: " + provider.getName(), Toast.LENGTH_SHORT).show();
+        AppPrefs.get(this).setProviderActive(provider.getId(), true);
         setupProviderSection();
     }
 
@@ -95,8 +106,12 @@ public class SettingsActivity extends AppCompatActivity {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(v);
         dialog.getWindow().setLayout(
-                (int)(getResources().getDisplayMetrics().widthPixels * 0.9f),
+                (int)(getResources().getDisplayMetrics().widthPixels * (TvUtil.isTv(this) ? 0.5f : 0.9f)),
                 WindowManager.LayoutParams.WRAP_CONTENT);
+        int acc = ThemeManager.get(this).accent;
+        TvUtil.focusify(acc, 12, false, v.findViewById(R.id.btnEdit), v.findViewById(R.id.btnActivate),
+                v.findViewById(R.id.btnReload), v.findViewById(R.id.btnDelete));
+        TvUtil.focusify(acc, 22, true, v.findViewById(R.id.btnBack));
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
 
         ((TextView) v.findViewById(R.id.tvProviderActionTitle)).setText(provider.getName());
@@ -105,13 +120,12 @@ public class SettingsActivity extends AppCompatActivity {
         v.findViewById(R.id.btnBack).setOnClickListener(x -> dialog.dismiss());
 
         // Show "Active" label if already active
-        long activeId = AppPrefs.get(this).getActiveProviderId();
-        boolean isAlreadyActive = provider.getId() == activeId
-                || (activeId == -1 && AppPrefs.get(this).getProviders().indexOf(provider) == 0);
+        boolean isAlreadyActive = AppPrefs.get(this).isProviderActive(provider.getId());
         TextView tvActivateLabel = v.findViewById(R.id.tvActivateLabel);
+        ThemeManager.Palette pal = ThemeManager.get(this);
         if (isAlreadyActive) {
-            tvActivateLabel.setText("Active ✓");
-            tvActivateLabel.setTextColor(0xFF00CC44);
+            tvActivateLabel.setText("Active ✓  (tap to turn off)");
+            tvActivateLabel.setTextColor(pal.accent);
         } else {
             tvActivateLabel.setText("Activate");
             tvActivateLabel.setTextColor(0xFFFFFFFF);
@@ -123,7 +137,7 @@ public class SettingsActivity extends AppCompatActivity {
         });
         v.findViewById(R.id.btnActivate).setOnClickListener(x -> {
             dialog.dismiss();
-            activateProvider(provider);
+            toggleProvider(provider);
         });
         v.findViewById(R.id.btnDelete).setOnClickListener(x -> {
             dialog.dismiss();
@@ -132,13 +146,7 @@ public class SettingsActivity extends AppCompatActivity {
                     .setMessage("Delete \"" + provider.getName() + "\"?")
                     .setPositiveButton("Delete", (d, w) -> {
                         ChannelCache.clear(this, provider.getId());
-                        AppPrefs prefs = AppPrefs.get(this);
-                        boolean wasActive = prefs.getActiveProviderId() == provider.getId();
-                        prefs.removeProvider(provider.getId());
-                        if (wasActive) {
-                            List<Provider> remaining = prefs.getProviders();
-                            prefs.setActiveProviderId(remaining.isEmpty() ? -2L : remaining.get(0).getId());
-                        }
+                        AppPrefs.get(this).removeProvider(provider.getId());
                         setupProviderSection();
                     })
                     .setNegativeButton("Cancel", null)
@@ -158,9 +166,13 @@ public class SettingsActivity extends AppCompatActivity {
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_add_m3u);
         dialog.getWindow().setLayout(
-                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                TvUtil.isTv(this) ? (int) (getResources().getDisplayMetrics().widthPixels * 0.6f)
+                                  : android.view.WindowManager.LayoutParams.MATCH_PARENT,
                 android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        int acc2 = ThemeManager.get(this).accent;
+        TvUtil.focusify(acc2, 12, false, dialog.findViewById(R.id.btnAdd), dialog.findViewById(R.id.btnCancel));
+        TvUtil.focusify(acc2, 22, true, dialog.findViewById(R.id.btnDialogBack));
 
         android.widget.EditText etName = dialog.findViewById(R.id.etName);
         android.widget.EditText etUrl  = dialog.findViewById(R.id.etUrl);

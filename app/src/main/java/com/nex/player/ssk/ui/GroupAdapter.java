@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.nex.player.ssk.R;
+import com.nex.player.ssk.utils.ThemeManager;
+import com.nex.player.ssk.utils.TvUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -50,6 +52,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.VH> {
         h.ivIcon.setImageResource(iconForGroup(group));
         h.ivIcon.setColorFilter(h.itemView.getContext().getColor(R.color.iconTint));
         h.itemView.setOnClickListener(v -> listener.onClick(group));
+        TvUtil.focusify(ThemeManager.get(h.itemView.getContext()).accent, 22, false, h.itemView);
     }
 
     /**

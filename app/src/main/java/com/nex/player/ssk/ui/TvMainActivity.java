@@ -1,6 +1,9 @@
 package com.nex.player.ssk.ui;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,16 +19,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.player.PlayerActivity;
+import com.nex.player.ssk.provider.AddProviderActivity;
 import com.nex.player.ssk.provider.ChannelCache;
 import com.nex.player.ssk.provider.EpgParser;
+import com.nex.player.ssk.provider.PlaylistLoader;
 import com.nex.player.ssk.utils.AppPrefs;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.M3UParser;
 import com.nex.player.ssk.utils.Provider;
+import com.nex.player.ssk.utils.ThemeManager;
+import com.nex.player.ssk.utils.TvUtil;
 
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -35,10 +39,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Android TV main activity.
- * Reuses same adapters and channel loading as ChannelListActivity,
- * but rendered full-screen without touch-only toolbar.
- * D-pad navigation is handled by RecyclerView focus traversal natively.
+ * Android TV home. Everything is reachable with a remote (D-pad + OK + Back):
+ * pick a group, pick a channel, play it, add a provider, open settings.
+ * All playlists that are switched on are loaded together.
  */
 public class TvMainActivity extends AppCompatActivity {
 
@@ -47,8 +50,9 @@ public class TvMainActivity extends AppCompatActivity {
 
     private RecyclerView  rvGroups, rvChannels;
     private ProgressBar   progressBar;
-    private View          tvCategoryHeader;
-    private TextView      tvCategoryHeaderText, tvAppTitle;
+    private View          tvCategoryHeader, tvToolbar, tvRoot;
+    private TextView      tvCategoryHeaderText, tvAppTitle, tvPlaylistInfo, tvEmpty;
+    private TextView      btnAdd, btnRefresh, btnSettings;
 
     private GroupAdapter   groupAdapter;
     private ChannelAdapter channelAdapter;
@@ -56,6 +60,7 @@ public class TvMainActivity extends AppCompatActivity {
     private List<Channel>              allChannels     = new ArrayList<>();
     private Map<String, List<Channel>> groupedChannels = new LinkedHashMap<>();
     private String                     currentGroup    = null;
+    private String                     loadedSignature = null;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler         handler  = new Handler(Looper.getMainLooper());
@@ -65,13 +70,24 @@ public class TvMainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tv_main);
 
+        tvRoot               = findViewById(R.id.tvRoot);
+        tvToolbar            = findViewById(R.id.tvToolbar);
         rvGroups             = findViewById(R.id.rvGroups);
         rvChannels           = findViewById(R.id.rvChannels);
         progressBar          = findViewById(R.id.progressBar);
         tvCategoryHeader     = findViewById(R.id.tvCategoryHeader);
         tvCategoryHeaderText = findViewById(R.id.tvCategoryHeaderText);
         tvAppTitle           = findViewById(R.id.tvAppTitle);
+        tvPlaylistInfo       = findViewById(R.id.tvPlaylistInfo);
+        tvEmpty              = findViewById(R.id.tvEmpty);
+        btnAdd               = findViewById(R.id.btnTvAdd);
+        btnRefresh           = findViewById(R.id.btnTvRefresh);
+        btnSettings          = findViewById(R.id.btnTvSettings);
+
         tvCategoryHeader.setOnClickListener(v -> showGroupList());
+        btnAdd.setOnClickListener(v -> startActivity(new Intent(this, AddProviderActivity.class)));
+        btnSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        btnRefresh.setOnClickListener(v -> refreshChannels());
 
         rvGroups.setLayoutManager(new LinearLayoutManager(this));
         rvChannels.setLayoutManager(new LinearLayoutManager(this));
@@ -82,69 +98,123 @@ public class TvMainActivity extends AppCompatActivity {
         });
         rvGroups.setAdapter(groupAdapter);
 
-        channelAdapter = new ChannelAdapter(new ArrayList<>(), ch -> {
-            startActivity(new Intent(this, PlayerActivity.class)
-                    .putExtra(PlayerActivity.EXTRA_CHANNEL, ch));
-        });
+        // Selecting a channel with OK plays it (Recent is saved by the player once it starts).
+        channelAdapter = new ChannelAdapter(new ArrayList<>(), ch ->
+                startActivity(new Intent(this, PlayerActivity.class)
+                        .putExtra(PlayerActivity.EXTRA_CHANNEL, ch)));
         rvChannels.setAdapter(channelAdapter);
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyTheme();
+        AppPrefs prefs = AppPrefs.get(this);
+        if (!prefs.hasProviders()) { showNoProvider(); return; }
+        tvEmpty.setVisibility(View.GONE);
+
+        String sig = signature();
+        if (!sig.equals(loadedSignature)) {
+            loadChannels();                       // playlists added / switched / edited
+        } else if (!allChannels.isEmpty()) {      // coming back from the player: refresh Recent
+            if (currentGroup == null) displayChannels(allChannels, false);
+            else if (GROUP_RECENT.equals(currentGroup)) showChannelsForGroup(GROUP_RECENT);
+        }
+    }
+
+    private String signature() {
+        StringBuilder sb = new StringBuilder();
+        for (Provider p : AppPrefs.get(this).getActiveProviders())
+            sb.append(p.getId()).append('|').append(p.getName()).append('|')
+              .append(p.getUrl()).append('|').append(p.getFilePath()).append(';');
+        return sb.toString();
+    }
+
+    private void applyTheme() {
+        ThemeManager.Palette p = ThemeManager.get(this);
+        float d = getResources().getDisplayMetrics().density;
+        tvRoot.setBackgroundColor(p.background);
+        tvToolbar.setBackgroundColor(p.toolbar);
+        tvCategoryHeader.setBackgroundColor(p.card);
+        tvCategoryHeaderText.setTextColor(p.accent);
+        tvPlaylistInfo.setTextColor(p.accent);
+        tvEmpty.setTextColor(p.muted);
+        progressBar.setIndeterminateTintList(ColorStateList.valueOf(p.accent));
+        for (TextView b : new TextView[]{btnAdd, btnRefresh, btnSettings}) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(24 * d);
+            bg.setColor(b == btnAdd ? p.accent : p.card);
+            b.setBackground(bg);
+            b.setTextColor(Color.WHITE);
+        }
+        TvUtil.focusify(Color.WHITE, 24, false, btnAdd, btnRefresh, btnSettings, tvCategoryHeader);
+    }
+
+    private void showNoProvider() {
+        loadedSignature = null;
+        allChannels = new ArrayList<>();
+        rvGroups.setVisibility(View.GONE);
+        rvChannels.setVisibility(View.GONE);
+        tvCategoryHeader.setVisibility(View.GONE);
+        tvPlaylistInfo.setText("");
+        tvEmpty.setText("No playlist yet.\nSelect  + ADD PROVIDER  at the top and press OK to add your M3U link.");
+        tvEmpty.setVisibility(View.VISIBLE);
+        btnAdd.requestFocus();
+    }
+
+    private void refreshChannels() {
+        for (Provider p : AppPrefs.get(this).getActiveProviders()) ChannelCache.clear(this, p.getId());
+        currentGroup = null;
         loadChannels();
     }
 
     private void loadChannels() {
-        Provider provider = AppPrefs.get(this).getActiveProvider();
-        if (provider == null) {
-            Toast.makeText(this, "No provider set. Add one in Settings.", Toast.LENGTH_LONG).show();
-            startActivity(new Intent(this, SettingsActivity.class));
-            return;
-        }
-        if (ChannelCache.hasCached(this, provider.getId())) {
-            List<Channel> cached = ChannelCache.load(this, provider.getId());
-            if (!cached.isEmpty()) { displayChannels(cached); return; }
-        }
+        final List<Provider> providers = AppPrefs.get(this).getActiveProviders();
+        if (providers.isEmpty()) { showNoProvider(); return; }
+        loadedSignature = signature();
+        tvPlaylistInfo.setText(providers.size() == 1
+                ? providers.get(0).getName()
+                : providers.size() + " playlists active");
+        final boolean autoReload = AppPrefs.get(this).isAutoReload();
         progressBar.setVisibility(View.VISIBLE);
+
         executor.execute(() -> {
-            try {
-                List<Channel> channels;
-                if (provider.getType() == Provider.TYPE_M3U_FILE) {
-                    InputStream is = getContentResolver().openInputStream(
-                            android.net.Uri.parse(provider.getFilePath()));
-                    channels = M3UParser.parse(is);
-                } else {
-                    HttpURLConnection conn = (HttpURLConnection) new URL(provider.getUrl()).openConnection();
-                    conn.setConnectTimeout(15_000);
-                    conn.setReadTimeout(30_000);
-                    conn.setInstanceFollowRedirects(true);
-                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10)");
-                    channels = M3UParser.parse(conn.getInputStream());
-                    conn.disconnect();
+            List<Channel> merged = new ArrayList<>();
+            String firstError = null;
+            int ok = 0;
+            for (Provider provider : providers) {
+                try {
+                    List<Channel> list = PlaylistLoader.load(this, provider, autoReload);
+                    merged.addAll(list);
+                    ok++;
+                    loadEpgAsync(provider, list);
+                } catch (Exception e) {
+                    if (firstError == null) firstError = provider.getName() + ": " + e.getMessage();
                 }
-                ChannelCache.save(this, provider.getId(), channels);
-                final List<Channel> result = channels;
-                handler.post(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    displayChannels(result);
-                });
-                // EPG
-                String epgUrl = provider.getEpgUrl();
-                if (epgUrl == null || epgUrl.isEmpty()) epgUrl = M3UParser.getLastParsedEpgUrl();
-                if (epgUrl != null && !epgUrl.isEmpty()) {
-                    final String eu = epgUrl;
-                    executor.execute(() -> {
-                        EpgParser.applyEpg(eu, result);
-                        handler.post(() -> { if (channelAdapter != null) channelAdapter.notifyDataSetChanged(); });
-                    });
-                }
-            } catch (Exception e) {
-                handler.post(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                });
             }
+            final String err = firstError;
+            final boolean allFailed = ok == 0;
+            handler.post(() -> {
+                progressBar.setVisibility(View.GONE);
+                if (err != null) Toast.makeText(this, "Error: " + err, Toast.LENGTH_LONG).show();
+                if (allFailed) loadedSignature = null;   // retry next time the screen opens
+                displayChannels(merged, true);
+            });
         });
     }
 
-    private void displayChannels(List<Channel> channels) {
+    private void loadEpgAsync(Provider provider, List<Channel> channels) {
+        String epgUrl = provider.getEpgUrl();
+        if (epgUrl == null || epgUrl.isEmpty()) epgUrl = M3UParser.getLastParsedEpgUrl();
+        if (epgUrl == null || epgUrl.isEmpty()) return;
+        final String eu = epgUrl;
+        executor.execute(() -> {
+            EpgParser.applyEpg(eu, channels);
+            handler.post(() -> { if (channelAdapter != null) channelAdapter.notifyDataSetChanged(); });
+        });
+    }
+
+    private void displayChannels(List<Channel> channels, boolean focusFirst) {
         allChannels     = channels;
         groupedChannels = M3UParser.groupChannels(channels);
         List<String> groups = new ArrayList<>();
@@ -156,14 +226,24 @@ public class TvMainActivity extends AppCompatActivity {
         for (Map.Entry<String, List<Channel>> e : groupedChannels.entrySet())
             countMap.put(e.getKey(), e.getValue().size());
         groupAdapter.update(groups, countMap);
+        if (channels.isEmpty()) {
+            tvEmpty.setText("No channels found in the active playlists.\nOpen SETTINGS to check your providers.");
+            tvEmpty.setVisibility(View.VISIBLE);
+        } else {
+            tvEmpty.setVisibility(View.GONE);
+        }
         rvGroups.setVisibility(View.VISIBLE);
         rvChannels.setVisibility(View.GONE);
+        tvCategoryHeader.setVisibility(View.GONE);
+        if (focusFirst) focusFirst(rvGroups);
     }
 
     private void showChannelsForGroup(String group) {
         List<Channel> channels;
         if (GROUP_RECENT.equals(group)) {
             channels = AppPrefs.get(this).resolveRecent(allChannels);
+            if (channels.isEmpty())
+                Toast.makeText(this, "No recent channels yet — play a channel first", Toast.LENGTH_SHORT).show();
         } else if (GROUP_ALL.equals(group)) {
             channels = allChannels;
         } else {
@@ -174,28 +254,28 @@ public class TvMainActivity extends AppCompatActivity {
         rvChannels.setVisibility(View.VISIBLE);
         tvCategoryHeaderText.setText(".. / " + group);
         tvCategoryHeader.setVisibility(View.VISIBLE);
-        // Focus first channel for D-pad
-        handler.postDelayed(() -> {
-            RecyclerView.ViewHolder vh = rvChannels.findViewHolderForAdapterPosition(0);
-            if (vh != null) vh.itemView.requestFocus();
-        }, 100);
+        focusFirst(rvChannels);
     }
 
     private void showGroupList() {
         currentGroup = null;
-        rvChannels.setVisibility(View.GONE);
-        rvGroups.setVisibility(View.VISIBLE);
-        tvCategoryHeader.setVisibility(View.GONE);
+        displayChannels(allChannels, true);
+    }
+
+    /** Put D-pad focus on the first item of a list once it has been laid out. */
+    private void focusFirst(RecyclerView rv) {
         handler.postDelayed(() -> {
-            RecyclerView.ViewHolder vh = rvGroups.findViewHolderForAdapterPosition(0);
+            RecyclerView.ViewHolder vh = rv.findViewHolderForAdapterPosition(0);
             if (vh != null) vh.itemView.requestFocus();
-        }, 100);
+        }, 150);
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU) {
-            if (currentGroup != null) { showGroupList(); return true; }
+        if (keyCode == KeyEvent.KEYCODE_BACK && currentGroup != null) { showGroupList(); return true; }
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
+            startActivity(new Intent(this, SettingsActivity.class));
+            return true;
         }
         return super.onKeyDown(keyCode, event);
     }

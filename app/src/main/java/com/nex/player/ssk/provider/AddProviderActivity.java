@@ -23,6 +23,8 @@ import com.nex.player.ssk.utils.AppPrefs;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.M3UParser;
 import com.nex.player.ssk.utils.Provider;
+import com.nex.player.ssk.utils.ThemeManager;
+import com.nex.player.ssk.utils.TvUtil;
 
 import java.io.InputStream;
 import java.net.URL;
@@ -39,7 +41,9 @@ public class AddProviderActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        TvUtil.applyOrientation(this);
         setContentView(R.layout.activity_add_provider);
+        ThemeManager.applySystemBars(this);
 
         View btnBack = findViewById(R.id.btnBack);
         if (btnBack != null) btnBack.setOnClickListener(v -> finish());
@@ -53,16 +57,22 @@ public class AddProviderActivity extends AppCompatActivity {
         // Playlist from file option
         LinearLayout optFile = findViewById(R.id.optPlaylistFile);
         optFile.setOnClickListener(v -> pickM3uFile());
+
+        // Remote control (Android TV): both options are focusable with a themed focus ring.
+        int accent = ThemeManager.get(this).accent;
+        TvUtil.focusify(accent, 22, false, optUrl, optFile);
+        if (btnBackToolbar != null) TvUtil.focusify(accent, 22, true, btnBackToolbar);
+        optUrl.requestFocus();
     }
 
     private void showAddM3uUrlDialog() {
         Dialog dialog = new Dialog(this, R.style.NexDialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_add_m3u);
-        dialog.getWindow().setLayout(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT
-        );
+        int dialogWidth = TvUtil.isTv(this)
+                ? (int) (getResources().getDisplayMetrics().widthPixels * 0.6f)
+                : WindowManager.LayoutParams.MATCH_PARENT;
+        dialog.getWindow().setLayout(dialogWidth, WindowManager.LayoutParams.WRAP_CONTENT);
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
@@ -95,7 +105,11 @@ public class AddProviderActivity extends AppCompatActivity {
             loadAndSaveProvider(provider);
         });
 
+        int acc = ThemeManager.get(this).accent;
+        TvUtil.focusify(acc, 12, false, dialog.findViewById(R.id.btnAdd), dialog.findViewById(R.id.btnCancel));
+        TvUtil.focusify(acc, 22, true, dialog.findViewById(R.id.btnDialogBack));
         dialog.show();
+        etUrl.requestFocus();
     }
 
     private void pickM3uFile() {

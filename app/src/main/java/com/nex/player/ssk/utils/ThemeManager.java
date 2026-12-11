@@ -2,7 +2,12 @@ package com.nex.player.ssk.utils;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -23,7 +28,28 @@ public final class ThemeManager {
         }
     }
 
-    public static Palette get(Activity activity) {
+    /** Click / focus feedback in the app theme colour (never the system's yellow highlight). */
+    public static Drawable accentRipple(int accent) {
+        return new RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 95)),
+                null, new ColorDrawable(Color.WHITE));
+    }
+
+    /** Rounded card: themed outline + tint when focused (D-pad / Android TV) or pressed. */
+    public static Drawable focusCard(int fill, int accent, int radiusDp, float density) {
+        float r = radiusDp * density;
+        GradientDrawable normal = new GradientDrawable();
+        normal.setColor(fill); normal.setCornerRadius(r);
+        GradientDrawable on = new GradientDrawable();
+        on.setColor(ColorUtils.blendARGB(fill, accent, 0.28f)); on.setCornerRadius(r);
+        on.setStroke((int) Math.max(2, 3 * density), accent);
+        StateListDrawable sl = new StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_focused}, on);
+        sl.addState(new int[]{android.R.attr.state_pressed}, on);
+        sl.addState(new int[]{}, normal);
+        return sl;
+    }
+
+    public static Palette get(android.content.Context activity) {
         String key = AppPrefs.get(activity).getTheme();
         if (AppPrefs.THEME_DARK_YELLOW.equals(key))
             return new Palette(Color.rgb(255,190,45), Color.rgb(205,135,15), 0xFF3D3020,
@@ -87,7 +113,14 @@ public final class ThemeManager {
         View themeRow = activity.findViewById(R.id.rowVisualStyle);
         if (themeRow != null) {
             themeRow.setBackground(rounded(p.card, 12));
-            themeRow.setForeground(activity.getDrawable(android.R.drawable.list_selector_background));
+            if (TvUtil.isTv(activity)) TvUtil.focusify(p.accent, 12, false, themeRow);
+            else { themeRow.setForeground(accentRipple(p.accent)); themeRow.setFocusable(true); }
+        }
+        View addBtn = activity.findViewById(R.id.btnAddProvider);
+        if (addBtn != null) {
+            addBtn.setBackground(roundedGradient(p.accent, p.accentDark, 0));
+            if (TvUtil.isTv(activity)) TvUtil.focusify(Color.WHITE, 0, false, addBtn);
+            else { addBtn.setForeground(accentRipple(Color.WHITE)); addBtn.setFocusable(true); }
         }
         TextView subtitle = activity.findViewById(R.id.tvThemeSubtitle);
         if (subtitle != null) subtitle.setTextColor(p.accent);
@@ -105,7 +138,8 @@ public final class ThemeManager {
                     String value = label.toString().trim();
                     if (value.equalsIgnoreCase("VISUAL STYLE") || value.equalsIgnoreCase("PLAYER")
                             || value.equalsIgnoreCase("EPG") || value.equalsIgnoreCase("ABOUT")
-                            || value.equalsIgnoreCase("PROVIDERS")) tv.setTextColor(p.accent);
+                            || value.equalsIgnoreCase("PROVIDERS") || value.equalsIgnoreCase("PROVIDER")
+                            || value.equalsIgnoreCase("EPG TELEGUIDE")) tv.setTextColor(p.accent);
                 }
             }
             if (child instanceof android.widget.Switch) {

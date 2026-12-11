@@ -28,6 +28,7 @@ NEX PLAYER+ is an Android media player project built around user-provided IPTV p
 ## 🚀 Features
 
 - **M3U / M3U8 providers** — add a playlist from a web URL or local file.
+- **Multiple active playlists** — switch on as many providers as you like; their channels load together, and the channel list has chips to turn playlists on or off.
 - **Provider management** — add, activate, deactivate, and remove saved providers.
 - **Automatic provider selection** — a newly added provider is selected automatically.
 - **Channel browser** — browse channel groups, channel names, and available logos.
@@ -37,7 +38,8 @@ NEX PLAYER+ is an Android media player project built around user-provided IPTV p
 - **Playback engine** — powered by AndroidX Media3 / ExoPlayer.
 - **Picture-in-Picture** — use PiP where supported by the device and Android version.
 - **Theme options** — choose from the app's available dark colour themes.
-- **Android TV support** — includes Leanback support and TV-oriented activity resources.
+- **Android TV support** — browse groups, pick and play channels, add providers and open settings with a remote (D-pad, OK, Back and media keys).
+- **Recent channels** — a channel is added to Recent when it actually starts playing, newest first.
 - **Automatic GitHub builds** — GitHub Actions builds APKs and publishes a GitHub Release when the workflow succeeds.
 
 ## 🎬 Playback formats

@@ -14,6 +14,8 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
+import com.nex.player.ssk.utils.ThemeManager;
+import com.nex.player.ssk.utils.TvUtil;
 
 import java.util.List;
 
@@ -46,6 +48,7 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.VH> {
         Channel ch = items.get(position);
 
         h.tvName.setText(ch.getName());
+        TvUtil.focusify(ThemeManager.get(h.itemView.getContext()).accent, 22, false, h.itemView);
 
         // Logo
         if (ch.getLogoUrl() != null && !ch.getLogoUrl().isEmpty()) {
