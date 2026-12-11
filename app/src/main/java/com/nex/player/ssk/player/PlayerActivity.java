@@ -9,24 +9,29 @@ import android.os.Looper;
 import android.util.Base64;
 import android.util.Log;
 import android.util.Rational;
-import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ProgressBar;
-import android.widget.TextView;
+import android.content.pm.ActivityInfo;
+import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.media3.common.Tracks;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
-import androidx.media3.common.Tracks;
-import androidx.media3.common.TrackSelectionOverride;
-import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
@@ -40,8 +45,6 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.nex.player.ssk.R;
 import com.nex.player.ssk.utils.Channel;
 import com.nex.player.ssk.utils.AppPrefs;
@@ -50,52 +53,49 @@ import com.nex.player.ssk.utils.ThemeManager;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeSet;
 
 @OptIn(markerClass = UnstableApi.class)
 public class PlayerActivity extends AppCompatActivity {
 
     private static final String TAG = "PlayerActivity";
     public static final String EXTRA_CHANNEL = "channel";
-    public static final String EXTRA_CHANNELS = "channels";
 
     private ExoPlayer   player;
     private DefaultTrackSelector trackSelector;
-    private TrackSelectionHelper swbTrackSelectionHelper;
     private PlayerView  playerView;
-    private ProgressBar pbBuffering, epgProgress, playerProgress;
+    private ProgressBar pbBuffering;
     private View        controlsOverlay, errorOverlay;
-    private TextView    tvError, tvChannelNamePlayer, tvBitrate, tvHdBadge;
-    private TextView    tvChannelNameEpg, tvHdBadgeEpg, tvBitrateEpg;
-    private TextView    tvEpgTitlePlayer, tvCurrentTime;
-    private ImageView   ivChannelLogoTop;
+    private TextView    tvError, tvChannelNamePlayer, tvBitrate, tvHdBadge, tvEpgTitlePlayer;
+    private TextView    tvPosition, tvDuration, btnAspectLabel;
+    private ImageView   ivChannelLogo;
+    private ImageButton btnPlayPause, btnLock, btnVolume, btnFullscreen;
+    private SeekBar     seekBar;
+
+    private static final String[] RESIZE_LABELS = {"Fit", "Fill", "Zoom"};
+    private static final int[] RESIZE_MODES = {
+            AspectRatioFrameLayout.RESIZE_MODE_FIT,
+            AspectRatioFrameLayout.RESIZE_MODE_FILL,
+            AspectRatioFrameLayout.RESIZE_MODE_ZOOM};
+    private int resizeIndex = 0;
 
     private Channel channel;
-    private java.util.ArrayList<Channel> channelList = new java.util.ArrayList<>();
     private boolean controlsVisible = false;
-    private boolean controlsLocked = false;
-    private boolean userSeeking = false;
-    private int aspectModeIndex = 0;   // 0 = Fit (default), 1 = Fill, 2 = Zoom, 3 = Full
-    private static final String[] ASPECT_LABELS = {"Fit", "Fill", "Zoom", "Full"};
-    private TextView tvLiveElapsed, tvLiveLabel, btnFitLabel;
-    private ImageView btnMute, btnFullscreenIcon;
+    private boolean locked = false;        // starts OPEN (unlocked); tap lock icon to close it
     private boolean muted = false;
-    private static final int SEEK_MAX = 1000;
-    private GestureDetector gestureDetector;
-    private final Runnable updateBufferProgress = new Runnable() {
-        @Override public void run() {
-            updateStreamProgress();
-            if (player != null) handler.postDelayed(this, 500);
-        }
-    };
+    private boolean userSeeking = false;
+    private boolean landscape = true;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable hideControls = this::hideControlsOverlay;
-    private final Runnable updateTime   = new Runnable() {
+    private final Runnable progressTick = new Runnable() {
         @Override public void run() {
-            updateCurrentTime();
-            handler.postDelayed(this, 30_000);
+            updateProgress();
+            handler.postDelayed(this, 500);
         }
     };
 
@@ -112,13 +112,11 @@ public class PlayerActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_player);
         channel = (Channel) getIntent().getSerializableExtra(EXTRA_CHANNEL);
-        java.util.ArrayList<Channel> passedChannels = (java.util.ArrayList<Channel>) getIntent().getSerializableExtra(EXTRA_CHANNELS);
-        if (passedChannels != null) channelList = passedChannels;
         if (channel == null) { finish(); return; }
         initViews();
         setupChannel();
         initPlayer();
-        handler.post(updateTime);
+        handler.post(progressTick);
     }
 
     @Override protected void onPause()   { super.onPause();   if (player != null && !isPip()) player.pause(); }
@@ -141,160 +139,85 @@ public class PlayerActivity extends AppCompatActivity {
         errorOverlay         = findViewById(R.id.errorOverlay);
         tvError              = findViewById(R.id.tvError);
         tvChannelNamePlayer  = findViewById(R.id.tvChannelNamePlayer);
-        ivChannelLogoTop     = findViewById(R.id.ivChannelLogoTop);
         tvBitrate            = findViewById(R.id.tvBitrate);
         tvHdBadge            = findViewById(R.id.tvHdBadge);
-        tvChannelNameEpg     = findViewById(R.id.tvChannelNameEpg);
-        tvHdBadgeEpg         = findViewById(R.id.tvHdBadgeEpg);
-        tvBitrateEpg         = findViewById(R.id.tvBitrateEpg);
         tvEpgTitlePlayer     = findViewById(R.id.tvEpgTitlePlayer);
-        tvCurrentTime        = findViewById(R.id.tvCurrentTime);
-        epgProgress          = findViewById(R.id.epgProgress);
-        View epgBar = findViewById(R.id.epgBar);
-        boolean showEpg = AppPrefs.get(this).isEpgInPlayer();
-        if (epgBar != null) epgBar.setVisibility(showEpg ? View.VISIBLE : View.GONE);
-        if (epgProgress != null) {
-            epgProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemeManager.get(this).accent));
-        }
+        ivChannelLogo        = findViewById(R.id.ivChannelLogo);
+        tvPosition           = findViewById(R.id.tvPosition);
+        tvDuration           = findViewById(R.id.tvDuration);
+        btnAspectLabel       = findViewById(R.id.btnAspect);
+        btnPlayPause         = findViewById(R.id.btnPlayPause);
+        btnLock              = findViewById(R.id.btnLock);
+        btnVolume            = findViewById(R.id.btnVolume);
+        btnFullscreen        = findViewById(R.id.btnFullscreen);
+        seekBar              = findViewById(R.id.seekBar);
 
-        gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
-            @Override public boolean onDown(MotionEvent e) { return true; }
-            @Override public boolean onSingleTapConfirmed(MotionEvent e) {
-                if (controlsLocked) unlockControls(); else toggleControls();
-                return true;
-            }
-            @Override public boolean onDoubleTap(MotionEvent e) {
-                if (controlsLocked || player == null || !player.isCurrentMediaItemSeekable()) return true;
-                boolean right = e.getX() > playerView.getWidth() / 2f;
-                long target = player.getCurrentPosition() + (right ? 10_000 : -10_000);
-                long dur = player.getDuration();
-                if (dur != C.TIME_UNSET && dur > 0) target = Math.min(target, dur);
-                player.seekTo(Math.max(0, target));
-                Toast.makeText(PlayerActivity.this, right ? "+10s" : "-10s", Toast.LENGTH_SHORT).show();
-                return true;
-            }
-        });
-        playerView.setOnTouchListener((v, e) -> { gestureDetector.onTouchEvent(e); return true; });
-        tvLiveElapsed     = findViewById(R.id.tvLiveElapsed);
-        tvLiveLabel       = findViewById(R.id.tvLiveLabel);
-        btnFitLabel       = findViewById(R.id.btnFitControls);
-        btnMute           = findViewById(R.id.btnMute);
-        btnFullscreenIcon = findViewById(R.id.btnFullscreenBottom);
-        int accentColor   = ThemeManager.get(this).accent;
-        ((TextView) tvLiveLabel).setBackgroundTintList(android.content.res.ColorStateList.valueOf(accentColor));
-        findViewById(R.id.btnPlayerBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnPipTop).setOnClickListener(v -> enterPip());
-        findViewById(R.id.btnTopChannels).setOnClickListener(v -> showChannelPicker());
-        findViewById(R.id.btnLockTop).setOnClickListener(v -> lockControls());
-        View lockedIndicator = findViewById(R.id.ivLocked);
-        if (lockedIndicator != null) lockedIndicator.setOnClickListener(v -> unlockControls());
-                findViewById(R.id.btnRetry).setOnClickListener(v -> retryPlay());
+        // Resize mode (Fit / Fill / Zoom) — remembered between sessions
+        resizeIndex = Math.max(0, Math.min(2, AppPrefs.get(this).getResizeMode()));
+        applyResizeMode();
 
-        // Premium transport controls
-        findViewById(R.id.btnPlayPause).setOnClickListener(v -> {
-            if (player == null) return;
-            if (player.isPlaying()) player.pause(); else player.play();
-            updatePlayPauseButton();
-            showControlsOverlay();
+        playerView.setOnTouchListener((v, e) -> {
+            if (e.getAction() == MotionEvent.ACTION_UP) toggleControls();
+            return true;
         });
-        findViewById(R.id.btnRewind).setOnClickListener(v -> {
-            if (player != null && player.isCurrentMediaItemSeekable())
-                player.seekTo(Math.max(0, player.getCurrentPosition() - 10_000));
-            showControlsOverlay();
-        });
-        findViewById(R.id.btnForward).setOnClickListener(v -> {
-            if (player != null && player.isCurrentMediaItemSeekable())
-                player.seekTo(Math.min(player.getDuration(), player.getCurrentPosition() + 10_000));
-            showControlsOverlay();
-        });
-        // Always start in Fit; each tap cycles Fit -> Fill -> Zoom -> Full -> Fit
-        applyAspectMode(0, false);
-        btnFitLabel.setOnClickListener(v -> {
-            applyAspectMode((aspectModeIndex + 1) % ASPECT_LABELS.length, true);
-            showControlsOverlay();
-        });
-        btnFitLabel.setOnLongClickListener(v -> { showAspectModeDialog(); return true; });
-        btnMute.setOnClickListener(v -> {
-            if (player == null) return;
-            muted = !muted;
-            player.setVolume(muted ? 0f : 1f);
-            btnMute.setImageResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
-            showControlsOverlay();
-        });
-        findViewById(R.id.btnFullscreenBottom).setOnClickListener(v -> toggleImmersiveMode());
-        findViewById(R.id.btnQualityAudio).setOnClickListener(v -> {
-            if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showSettingsDialog();
-            else showQualityAudioPanel();
-        });
-        findViewById(R.id.btnCaptions).setOnClickListener(v -> {
-            if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showSubtitleTrackSelection();
-            else showTrackSelectionDialog(C.TRACK_TYPE_TEXT, true);
-        });
-        View speedButton = findViewById(R.id.btnSpeed);
-        if (speedButton != null) speedButton.setOnClickListener(v -> {
-            if (swbTrackSelectionHelper != null) swbTrackSelectionHelper.showPlaybackSpeedSelection();
-        });
-        playerProgress = findViewById(R.id.playerProgress);
-        if (playerProgress != null) {
-            playerProgress.setMax(SEEK_MAX);
-            playerProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(accentColor));
-            if (playerProgress instanceof android.widget.SeekBar)
-                ((android.widget.SeekBar) playerProgress).setThumbTintList(android.content.res.ColorStateList.valueOf(accentColor));
-            playerProgress.setProgress(0);
-            playerProgress.setSecondaryProgress(0);
-            if (playerProgress instanceof android.widget.SeekBar) {
-                ((android.widget.SeekBar) playerProgress).setOnSeekBarChangeListener(
-                    new android.widget.SeekBar.OnSeekBarChangeListener() {
-                        @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
-                            if (fromUser) {
-                                userSeeking = true;
-                                if (player != null && player.isCurrentMediaItemSeekable()) {
-                                    long d = player.getDuration();
-                                    if (d > 0 && d != C.TIME_UNSET)
-                                        updateTimeLabels((d * progress) / SEEK_MAX, d, false);
-                                }
-                            }
-                        }
-                        @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {
-                            userSeeking = true;
-                            handler.removeCallbacks(hideControls);
-                        }
-                        @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
-                            if (player != null && player.isCurrentMediaItemSeekable()) {
-                                long duration = player.getDuration();
-                                if (duration > 0 && duration != C.TIME_UNSET)
-                                    player.seekTo((duration * bar.getProgress()) / (long) SEEK_MAX);
-                            }
-                            userSeeking = false;
-                            showControlsOverlay();
-                        }
-                    });
+        findViewById(R.id.btnBack).setOnClickListener(v -> onBackPressed());
+        findViewById(R.id.btnPip).setOnClickListener(v -> enterPip());
+        btnAspectLabel.setOnClickListener(v -> { cycleAspectRatio(); keepControlsAlive(); });
+        findViewById(R.id.btnMore).setOnClickListener(v -> { showStreamInfo(); keepControlsAlive(); });
+        findViewById(R.id.btnRetry).setOnClickListener(v -> retryPlay());
+
+        btnPlayPause.setOnClickListener(v -> { togglePlayPause(); keepControlsAlive(); });
+        findViewById(R.id.btnReplay).setOnClickListener(v -> { seekBy(-5_000); keepControlsAlive(); });
+        findViewById(R.id.btnForward).setOnClickListener(v -> { seekBy(15_000); keepControlsAlive(); });
+        findViewById(R.id.btnCc).setOnClickListener(v -> { toggleSubtitles(); keepControlsAlive(); });
+        btnVolume.setOnClickListener(v -> { toggleMute(); keepControlsAlive(); });
+        findViewById(R.id.btnQuality).setOnClickListener(v -> { showQualityDialog(); keepControlsAlive(); });
+        btnFullscreen.setOnClickListener(v -> { toggleFullscreenOrientation(); keepControlsAlive(); });
+        btnLock.setOnClickListener(v -> toggleLock());
+
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                if (fromUser && player != null && player.getDuration() > 0)
+                    tvPosition.setText(formatTime(player.getDuration() * progress / 1000L));
             }
-        }
+            @Override public void onStartTrackingTouch(SeekBar sb) {
+                userSeeking = true;
+                handler.removeCallbacks(hideControls);
+            }
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                userSeeking = false;
+                if (player != null && player.getDuration() > 0)
+                    player.seekTo(player.getDuration() * sb.getProgress() / 1000L);
+                keepControlsAlive();
+            }
+        });
     }
 
     private void setupChannel() {
         String name = channel.getName() != null ? channel.getName() : "";
         tvChannelNamePlayer.setText(name);
-        tvChannelNameEpg.setText(name);
-        if (ivChannelLogoTop != null) {
-            String logoUrl = channel.getLogoUrl();
-            if (logoUrl != null && !logoUrl.trim().isEmpty()) {
-                Glide.with(this).load(logoUrl).diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .placeholder(R.drawable.ic_tv).error(R.drawable.ic_tv)
-                        .into(ivChannelLogoTop);
-            } else {
-                Glide.with(this).clear(ivChannelLogoTop);
-                ivChannelLogoTop.setImageResource(R.drawable.ic_tv);
-            }
-        }
         tvHdBadge.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
-        tvHdBadgeEpg.setVisibility(channel.isHD() ? View.VISIBLE : View.GONE);
-        tvEpgTitlePlayer.setText(channel.hasEpg() ? channel.getEpgTitle() : getString(R.string.no_epg));
-        int prog = channel.getEpgProgress();
-        if (epgProgress != null && prog >= 0) {
-            epgProgress.setProgress(prog);
-            epgProgress.setVisibility(View.VISIBLE);
+
+        // Channel logo shown before the channel name in the top bar
+        String logo = channel.getLogoUrl();
+        if (logo != null && !logo.isEmpty()) {
+            ivChannelLogo.clearColorFilter();
+            Glide.with(this).load(logo)
+                    .placeholder(R.drawable.ic_tv)
+                    .error(R.drawable.ic_tv)
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .into(ivChannelLogo);
+        } else {
+            ivChannelLogo.setImageResource(R.drawable.ic_tv);
+            ivChannelLogo.setColorFilter(0xFFFFFFFF);
+        }
+
+        boolean showEpg = AppPrefs.get(this).isEpgInPlayer();
+        if (showEpg && channel.hasEpg()) {
+            tvEpgTitlePlayer.setText(channel.getEpgTitle());
+            tvEpgTitlePlayer.setVisibility(View.VISIBLE);
+        } else {
+            tvEpgTitlePlayer.setVisibility(View.GONE);
         }
     }
 
@@ -367,10 +290,7 @@ public class PlayerActivity extends AppCompatActivity {
                 .setBufferDurationsMs(2_000, 15_000, 1_000, 2_000)
                 .build();
 
-        trackSelector =
-                new DefaultTrackSelector(this, new AdaptiveTrackSelection.Factory());
-        trackSelector.setParameters(trackSelector.buildUponParameters()
-                .build());
+        trackSelector = new DefaultTrackSelector(this, new AdaptiveTrackSelection.Factory());
 
         ExoPlayer.Builder builder = new ExoPlayer.Builder(this)
                 .setTrackSelector(trackSelector)
@@ -412,8 +332,6 @@ public class PlayerActivity extends AppCompatActivity {
 
         player = builder.build();
         playerView.setPlayer(player);
-        swbTrackSelectionHelper = new TrackSelectionHelper(this, playerView, player,
-                trackSelector, getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEVISION));
         playerView.setUseController(false);
 
         // ── MediaItem with DRM config ─────────────────────────────────────────
@@ -442,10 +360,13 @@ public class PlayerActivity extends AppCompatActivity {
                     errorOverlay.setVisibility(View.GONE);
                     updateBitrateInfo();
                 }
-                updatePlayPauseButton();
-                updateStreamProgress();
             }
-            @Override public void onIsPlayingChanged(boolean isPlaying) { updatePlayPauseButton(); }
+            @Override public void onIsPlayingChanged(boolean isPlaying) {
+                updatePlayPauseIcon();
+            }
+            @Override public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                updatePlayPauseIcon();
+            }
             @Override public void onPlayerError(PlaybackException error) {
                 pbBuffering.setVisibility(View.GONE);
                 Log.e(TAG, "Player error: " + error.getMessage(), error);
@@ -454,8 +375,6 @@ public class PlayerActivity extends AppCompatActivity {
                 errorOverlay.setVisibility(View.VISIBLE);
             }
         });
-        handler.removeCallbacks(updateBufferProgress);
-        handler.post(updateBufferProgress);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -600,40 +519,15 @@ public class PlayerActivity extends AppCompatActivity {
     // ── Controls ─────────────────────────────────────────────────────────────
 
     private void toggleControls() {
-        if (controlsLocked) return;
         if (controlsVisible) hideControlsOverlay(); else showControlsOverlay();
     }
 
-    private void lockControls() {
-        controlsLocked = true;
-        controlsOverlay.setVisibility(View.GONE);
-        controlsVisible = false;
-        android.widget.ImageView indicator = findViewById(R.id.ivLocked);
-        if (indicator != null) {
-            indicator.setImageResource(R.drawable.ic_lock);
-            indicator.setVisibility(View.VISIBLE);
-        }
-        View lockButton = findViewById(R.id.btnLockTop);
-        if (lockButton instanceof android.widget.ImageButton) ((android.widget.ImageButton) lockButton).setImageResource(R.drawable.ic_unlock);
-        handler.removeCallbacks(hideControls);
-        android.widget.Toast.makeText(this, "Controls locked · Tap lock to unlock", android.widget.Toast.LENGTH_SHORT).show();
-    }
-
-    private void unlockControls() {
-        if (!controlsLocked) return;
-        controlsLocked = false;
-        android.widget.ImageView indicator = findViewById(R.id.ivLocked);
-        if (indicator != null) indicator.setVisibility(View.GONE);
-        View lockButton = findViewById(R.id.btnLockTop);
-        if (lockButton instanceof android.widget.ImageButton) ((android.widget.ImageButton) lockButton).setImageResource(R.drawable.ic_lock);
-        showControlsOverlay();
-        android.widget.Toast.makeText(this, "Controls unlocked", android.widget.Toast.LENGTH_SHORT).show();
-    }
-
     private void showControlsOverlay() {
-        if (controlsLocked) return;
         controlsVisible = true;
-        controlsOverlay.setVisibility(View.VISIBLE);
+        btnLock.setVisibility(View.VISIBLE);
+        // While locked only the lock button is shown; everything else stays hidden.
+        controlsOverlay.setVisibility(locked ? View.GONE : View.VISIBLE);
+        updatePlayPauseIcon();
         handler.removeCallbacks(hideControls);
         handler.postDelayed(hideControls, 4_000);
     }
@@ -641,12 +535,145 @@ public class PlayerActivity extends AppCompatActivity {
     private void hideControlsOverlay() {
         controlsVisible = false;
         controlsOverlay.setVisibility(View.GONE);
+        btnLock.setVisibility(View.GONE);
     }
 
-    private void updatePlayPauseButton() {
-        View button = findViewById(R.id.btnPlayPause);
-        if (button instanceof ImageView) ((ImageView) button).setImageResource(
-                player != null && player.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
+    private void keepControlsAlive() {
+        handler.removeCallbacks(hideControls);
+        handler.postDelayed(hideControls, 4_000);
+    }
+
+    // ── Lock: first OPEN, tap to CLOSE, tap again to open ───────────────────
+
+    private void toggleLock() {
+        locked = !locked;
+        btnLock.setImageResource(locked ? R.drawable.ic_lock : R.drawable.ic_lock_open);
+        btnLock.setContentDescription(locked ? "Unlock screen" : "Lock screen");
+        if (locked) {
+            controlsOverlay.setVisibility(View.GONE);
+            Toast.makeText(this, "Screen locked", Toast.LENGTH_SHORT).show();
+        } else {
+            controlsOverlay.setVisibility(View.VISIBLE);
+            Toast.makeText(this, "Screen unlocked", Toast.LENGTH_SHORT).show();
+        }
+        keepControlsAlive();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (locked) {
+            Toast.makeText(this, "Screen is locked — tap the lock icon to unlock", Toast.LENGTH_SHORT).show();
+            showControlsOverlay();
+            return;
+        }
+        if (!landscape) {            // leave portrait first, then exit on next back
+            toggleFullscreenOrientation();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    // ── Playback buttons ─────────────────────────────────────────────────────
+
+    private void togglePlayPause() {
+        if (player == null) return;
+        if (player.isPlaying() || player.getPlayWhenReady()) player.pause(); else player.play();
+        updatePlayPauseIcon();
+    }
+
+    private void updatePlayPauseIcon() {
+        if (player == null || btnPlayPause == null) return;
+        btnPlayPause.setImageResource(player.getPlayWhenReady()
+                ? R.drawable.ic_player_pause : R.drawable.ic_player_play);
+    }
+
+    private void seekBy(long deltaMs) {
+        if (player == null) return;
+        long target = player.getCurrentPosition() + deltaMs;
+        long dur = player.getDuration();
+        if (dur != C.TIME_UNSET && dur > 0) target = Math.min(target, dur);
+        player.seekTo(Math.max(0, target));
+    }
+
+    private void toggleMute() {
+        if (player == null) return;
+        muted = !muted;
+        player.setVolume(muted ? 0f : 1f);
+        btnVolume.setImageResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_on);
+    }
+
+    private void toggleSubtitles() {
+        if (player == null || trackSelector == null) return;
+        boolean hasText = false;
+        for (Tracks.Group g : player.getCurrentTracks().getGroups())
+            if (g.getType() == C.TRACK_TYPE_TEXT) { hasText = true; break; }
+        if (!hasText) {
+            Toast.makeText(this, "No subtitles available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean disabled = trackSelector.getParameters().disabledTrackTypes.contains(C.TRACK_TYPE_TEXT);
+        trackSelector.setParameters(trackSelector.buildUponParameters()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !disabled));
+        Toast.makeText(this, disabled ? "Subtitles on" : "Subtitles off", Toast.LENGTH_SHORT).show();
+    }
+
+    private void showQualityDialog() {
+        if (player == null || trackSelector == null) return;
+        TreeSet<Integer> heights = new TreeSet<>();
+        for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
+            if (g.getType() != C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < g.length; i++)
+                if (g.isTrackSupported(i) && g.getTrackFormat(i).height > 0)
+                    heights.add(g.getTrackFormat(i).height);
+        }
+        if (heights.isEmpty()) {
+            Toast.makeText(this, "No quality options for this stream", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final List<Integer> values = new ArrayList<>();
+        final List<String> labels = new ArrayList<>();
+        labels.add("Auto"); values.add(0);
+        for (Integer h : heights.descendingSet()) { labels.add(h + "p"); values.add(h); }
+
+        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
+                .setTitle("Video quality")
+                .setItems(labels.toArray(new String[0]), (d, which) -> {
+                    int h = values.get(which);
+                    DefaultTrackSelector.Parameters.Builder b = trackSelector.buildUponParameters();
+                    if (h == 0) {
+                        b.setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE).setMinVideoSize(0, 0);
+                    } else {
+                        b.setMaxVideoSize(Integer.MAX_VALUE, h).setMinVideoSize(0, h);
+                    }
+                    trackSelector.setParameters(b);
+                })
+                .show();
+    }
+
+    // ── Progress / time ──────────────────────────────────────────────────────
+
+    private void updateProgress() {
+        if (player == null || userSeeking || !controlsVisible || locked) return;
+        long pos = Math.max(0, player.getCurrentPosition());
+        long dur = player.getDuration();
+        tvPosition.setText(formatTime(pos));
+        if (dur == C.TIME_UNSET || dur <= 0) {
+            tvDuration.setText("· LIVE");
+            seekBar.setEnabled(false);
+            seekBar.setProgress(1000);
+        } else {
+            tvDuration.setText("· " + formatTime(dur));
+            seekBar.setEnabled(true);
+            seekBar.setProgress((int) (pos * 1000L / dur));
+            seekBar.setSecondaryProgress((int) (player.getBufferedPosition() * 1000L / dur));
+        }
+    }
+
+    private static String formatTime(long ms) {
+        long total = Math.max(0, ms) / 1000;
+        long h = total / 3600, m = (total % 3600) / 60, s = total % 60;
+        return h > 0 ? String.format(Locale.US, "%d:%02d:%02d", h, m, s)
+                     : String.format(Locale.US, "%02d:%02d", m, s);
     }
 
     private void retryPlay() {
@@ -662,267 +689,53 @@ public class PlayerActivity extends AppCompatActivity {
                     ? String.format(Locale.US, "%.1f Mbps", bps / 1_000_000.0)
                     : String.format(Locale.US, "%d Kbps", bps / 1_000);
             tvBitrate.setText(br);
-            if (tvBitrateEpg != null) tvBitrateEpg.setText(br);
         }
     }
 
-    private void updateCurrentTime() {
-        if (tvCurrentTime != null)
-            tvCurrentTime.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
+    // ── Fit / Fill / Zoom ────────────────────────────────────────────────────
+
+    private void cycleAspectRatio() {
+        resizeIndex = (resizeIndex + 1) % RESIZE_MODES.length;
+        AppPrefs.get(this).setResizeMode(resizeIndex);
+        applyResizeMode();
     }
 
-    private void showAspectModeDialog() {
-        final String[] modes = {"Fit", "Fill", "Zoom", "Full"};
-        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
-                .setTitle("Screen mode")
-                .setSingleChoiceItems(modes, aspectModeIndex, (dialog, which) -> {
-                    applyAspectMode(which, true);
-                    dialog.dismiss();
-                }).setNegativeButton("CANCEL", null).show();
+    private void applyResizeMode() {
+        playerView.setResizeMode(RESIZE_MODES[resizeIndex]);
+        if (btnAspectLabel != null) btnAspectLabel.setText(RESIZE_LABELS[resizeIndex]);
     }
 
-    private void applyAspectMode(int mode, boolean announce) {
-        aspectModeIndex = mode;
-        switch (mode) {
-            case 0:  // Fit - whole picture visible, original ratio
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                if (announce) showSystemBars(); break;
-            case 1:  // Fill - stretch to the screen
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
-                if (announce) showSystemBars(); break;
-            case 2:  // Zoom - crop to cover the screen, ratio kept
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                if (announce) showSystemBars(); break;
-            default: // Full - zoom + hide system bars
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                hideSystemBars(); break;
-        }
-        if (btnFitLabel != null) btnFitLabel.setText(ASPECT_LABELS[mode]);
-        if (announce) Toast.makeText(this, ASPECT_LABELS[mode] + " mode", Toast.LENGTH_SHORT).show();
-    }
+    // ── Fullscreen change (landscape <-> portrait) ───────────────────────────
 
-    private void toggleImmersiveMode() {
-        boolean hidden = (getWindow().getDecorView().getSystemUiVisibility()
-                & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
-        if (hidden) showSystemBars(); else hideSystemBars();
-        if (btnFullscreenIcon != null) btnFullscreenIcon.setImageResource(
-                hidden ? R.drawable.ic_fullscreen : R.drawable.ic_fullscreen_exit);
-        android.widget.Toast.makeText(this, hidden ? "Fullscreen off" : "Fullscreen on",
-                android.widget.Toast.LENGTH_SHORT).show();
+    private void toggleFullscreenOrientation() {
+        landscape = !landscape;
+        setRequestedOrientation(landscape
+                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        btnFullscreen.setImageResource(landscape
+                ? R.drawable.ic_fullscreen_exit : R.drawable.ic_fullscreen_enter);
     }
 
     private void hideSystemBars() {
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
-    }
-
-    private void showSystemBars() {
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
-    }
-
-    private void updateStreamProgress() {
-        if (player == null || playerProgress == null) return;
-        long duration = player.getDuration();
-        boolean vod = player.isCurrentMediaItemSeekable() && duration > 0
-                && duration != C.TIME_UNSET && !player.isCurrentMediaItemLive();
-        playerProgress.setSecondaryProgress(Math.max(0, Math.min(SEEK_MAX, player.getBufferedPercentage() * (SEEK_MAX / 100))));
-        if (userSeeking) return;
-        if (vod) {
-            long pos = player.getCurrentPosition();
-            playerProgress.setProgress((int) Math.max(0, Math.min(SEEK_MAX, (pos * SEEK_MAX) / duration)));
-            updateTimeLabels(pos, duration, false);
-        } else {
-            // Live streams stay pinned to the live edge.
-            playerProgress.setProgress(SEEK_MAX);
-            updateTimeLabels(0, 0, true);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat c =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (c != null) {
+            c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.hide(WindowInsetsCompat.Type.systemBars());
         }
     }
 
-    private void updateTimeLabels(long pos, long duration, boolean live) {
-        if (tvLiveLabel != null) tvLiveLabel.setVisibility(live ? View.VISIBLE : View.GONE);
-        if (tvLiveElapsed == null) return;
-        tvLiveElapsed.setVisibility(live ? View.GONE : View.VISIBLE);
-        if (!live) tvLiveElapsed.setText(formatTime(pos) + "  ·  " + formatTime(duration));
-    }
-
-    private static String formatTime(long ms) {
-        long total = Math.max(0, ms) / 1000;
-        long h = total / 3600, m = (total % 3600) / 60, sec = total % 60;
-        return h > 0 ? String.format(Locale.US, "%d:%02d:%02d", h, m, sec)
-                     : String.format(Locale.US, "%02d:%02d", m, sec);
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
     }
 
     private void enterPip() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             enterPictureInPictureMode(
                     new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build());
-    }
-
-    private void showQualityAudioPanel() {
-        final int accent = ThemeManager.get(this).accent;
-        final android.widget.LinearLayout content = new android.widget.LinearLayout(this);
-        content.setOrientation(android.widget.LinearLayout.VERTICAL);
-        content.setPadding(22, 18, 22, 18);
-        content.setBackgroundColor(0xFF15161B);
-
-        TextView heading = new TextView(this);
-        heading.setText("Quality & Audio"); heading.setTextColor(0xFFFFFFFF);
-        heading.setTextSize(19); heading.setTypeface(null, android.graphics.Typeface.BOLD);
-        content.addView(heading);
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Choose the best stream for your device");
-        subtitle.setTextColor(0xFF9A9DA8); subtitle.setTextSize(12);
-        subtitle.setPadding(0, 4, 0, 14); content.addView(subtitle);
-
-        android.widget.LinearLayout tabs = new android.widget.LinearLayout(this);
-        tabs.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        TextView video = makeDialogTab("VIDEO", true, accent);
-        TextView audio = makeDialogTab("AUDIO", false, accent);
-        tabs.addView(video, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
-        tabs.addView(audio, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
-        content.addView(tabs);
-
-        android.widget.LinearLayout options = new android.widget.LinearLayout(this);
-        options.setOrientation(android.widget.LinearLayout.VERTICAL);
-        options.setPadding(0, 14, 0, 0); content.addView(options);
-        final androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
-                .setView(content).setNegativeButton("CLOSE", null).create();
-
-        video.setOnClickListener(v -> {
-            video.setTextColor(0xFFFFFFFF); audio.setTextColor(0xFFB9BBC4);
-            video.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
-            audio.setBackgroundColor(0xFF25262C);
-            populateTrackOptions(options, C.TRACK_TYPE_VIDEO, false, dialog);
-        });
-        audio.setOnClickListener(v -> {
-            audio.setTextColor(0xFFFFFFFF); video.setTextColor(0xFFB9BBC4);
-            audio.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
-            video.setBackgroundColor(0xFF25262C);
-            populateTrackOptions(options, C.TRACK_TYPE_AUDIO, false, dialog);
-        });
-        populateTrackOptions(options, C.TRACK_TYPE_VIDEO, false, dialog);
-        dialog.show();
-    }
-
-    private TextView makeDialogTab(String label, boolean selected, int accent) {
-        TextView tab = new TextView(this);
-        tab.setText(label); tab.setGravity(android.view.Gravity.CENTER);
-        tab.setTextSize(13); tab.setTypeface(null, android.graphics.Typeface.BOLD);
-        tab.setTextColor(selected ? 0xFFFFFFFF : 0xFFB9BBC4);
-        tab.setPadding(12, 13, 12, 13);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setCornerRadius(28); bg.setColor(selected ? accent : 0xFF25262C);
-        tab.setBackground(bg); return tab;
-    }
-
-    private void showTrackSelectionDialog(int trackType, boolean captions) {
-        final int accent = ThemeManager.get(this).accent;
-        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
-        box.setOrientation(android.widget.LinearLayout.VERTICAL); box.setPadding(20, 18, 20, 12);
-        TextView title = new TextView(this);
-        title.setText(captions ? "Subtitles & Captions" : "Audio tracks");
-        title.setTag("dialog-title");
-        title.setTextColor(0xFFFFFFFF); title.setTextSize(18);
-        title.setTypeface(null, android.graphics.Typeface.BOLD); box.addView(title);
-        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
-                .setView(box).setNegativeButton("CLOSE", null).create();
-        populateTrackOptions(box, trackType, captions, dialog);
-        dialog.show();
-    }
-
-    private void populateTrackOptions(android.widget.LinearLayout container, int trackType,
-                                      boolean captions, androidx.appcompat.app.AlertDialog dialog) {
-        int firstOption = (container.getChildCount() > 0
-                && "dialog-title".equals(container.getChildAt(0).getTag())) ? 1 : 0;
-        if (container.getChildCount() > firstOption) {
-            container.removeViews(firstOption, container.getChildCount() - firstOption);
-        }
-        addTrackOption(container, trackType == C.TRACK_TYPE_VIDEO ? "Auto · Adaptive" :
-                (captions ? "Off · No captions" : "Auto · Default audio"), () -> {
-            if (player != null) {
-                TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(trackType).setTrackTypeDisabled(trackType, captions);
-                player.setTrackSelectionParameters(b.build());
-                android.widget.Toast.makeText(this, captions ? "Captions off" : "Automatic selection", android.widget.Toast.LENGTH_SHORT).show();
-            }
-            dialog.dismiss();
-        }, true);
-
-        if (player == null) return;
-        Tracks tracks = player.getCurrentTracks();
-        boolean found = false;
-        for (Tracks.Group group : tracks.getGroups()) {
-            if (group.getType() != trackType) continue;
-            for (int i = 0; i < group.length; i++) {
-                if (!group.isTrackSupported(i)) continue;
-                found = true;
-                final int trackIndex = i;
-                androidx.media3.common.Format format = group.getTrackFormat(i);
-                String label;
-                if (trackType == C.TRACK_TYPE_VIDEO) {
-                    label = format.height > 0 ? format.height + "p" : (format.label != null ? format.label : "Video track");
-                    if (format.bitrate > 0) label += "  ·  " + (format.bitrate / 1000) + " Kbps";
-                } else {
-                    label = format.label != null ? format.label : (format.language != null ? format.language : "Audio " + (i + 1));
-                    if (format.channelCount > 0) label += "  ·  " + format.channelCount + " ch";
-                }
-                final String choice = label;
-                addTrackOption(container, label, () -> {
-                    TrackSelectionOverride override = new TrackSelectionOverride(group.getMediaTrackGroup(), java.util.Collections.singletonList(trackIndex));
-                    TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon()
-                            .clearOverridesOfType(trackType).setTrackTypeDisabled(trackType, false)
-                            .setOverrideForType(override);
-                    player.setTrackSelectionParameters(b.build());
-                    android.widget.Toast.makeText(this, choice + " selected", android.widget.Toast.LENGTH_SHORT).show();
-                    dialog.dismiss();
-                }, false);
-            }
-        }
-        if (!found) {
-            TextView empty = new TextView(this);
-            empty.setText(trackType == C.TRACK_TYPE_VIDEO ? "The stream uses its native adaptive quality." :
-                    (captions ? "No captions are available in this stream." : "No alternate audio tracks are available."));
-            empty.setTextColor(0xFF9A9DA8); empty.setTextSize(13); empty.setPadding(12, 16, 12, 16);
-            container.addView(empty);
-        }
-    }
-
-    private void addTrackOption(android.widget.LinearLayout container, String label, Runnable action, boolean highlighted) {
-        TextView row = new TextView(this);
-        row.setText(label + "     ›"); row.setTextColor(0xFFFFFFFF); row.setTextSize(14);
-        row.setPadding(16, 15, 16, 15);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(highlighted ? 0xFF303139 : 0xFF202127); bg.setCornerRadius(16);
-        row.setBackground(bg);
-        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = 7; container.addView(row, lp); row.setOnClickListener(v -> action.run());
-    }
-
-    private void showChannelPicker() {
-        if (channelList == null || channelList.isEmpty()) { showStreamInfo(); return; }
-        String[] names = new String[channelList.size()];
-        int selected = 0;
-        for (int i = 0; i < channelList.size(); i++) {
-            Channel item = channelList.get(i);
-            names[i] = item.getName() == null ? "Channel " + (i + 1) : item.getName();
-            if (item.getUrl() != null && item.getUrl().equals(channel.getUrl())) selected = i;
-        }
-        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.NexDialog)
-                .setTitle("Channels")
-                .setSingleChoiceItems(names, selected, (dialog, which) -> {
-                    Channel next = channelList.get(which);
-                    dialog.dismiss();
-                    if (next.getUrl() != null && !next.getUrl().equals(channel.getUrl())) {
-                        channel = next;
-                        setupChannel();
-                        applyAspectMode(0, true);
-                        if (player != null) { player.release(); player = null; }
-                        errorOverlay.setVisibility(View.GONE);
-                        initPlayer();
-                        showControlsOverlay();
-                    }
-                }).setNegativeButton("CLOSE", null).show();
     }
 
     private void showStreamInfo() {
@@ -945,7 +758,10 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     public void onPictureInPictureModeChanged(boolean inPip) {
         super.onPictureInPictureModeChanged(inPip);
-        if (controlsOverlay != null)
-            controlsOverlay.setVisibility(inPip || !controlsVisible ? View.GONE : View.VISIBLE);
+        if (inPip) {
+            controlsOverlay.setVisibility(View.GONE);
+            btnLock.setVisibility(View.GONE);
+            controlsVisible = false;
+        }
     }
 }

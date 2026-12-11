@@ -4,7 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.CheckBox;
+import android.widget.RadioButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -23,12 +23,12 @@ public class ProviderListAdapter extends RecyclerView.Adapter<ProviderListAdapte
     private final List<Provider> items;
     private final OnProviderClick onActivate;
     private final OnProviderMore  onMore;
-    private final java.util.Set<Long> activeIds;
+    private long activeId;
 
-    public ProviderListAdapter(List<Provider> items, java.util.Set<Long> activeIds,
+    public ProviderListAdapter(List<Provider> items, long activeId,
                                OnProviderClick onActivate, OnProviderMore onMore) {
         this.items      = items;
-        this.activeIds  = new java.util.HashSet<>(activeIds);
+        this.activeId   = activeId;
         this.onActivate = onActivate;
         this.onMore     = onMore;
     }
@@ -43,7 +43,8 @@ public class ProviderListAdapter extends RecyclerView.Adapter<ProviderListAdapte
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
         Provider p      = items.get(pos);
-        boolean active  = activeIds.contains(p.getId());
+        boolean active  = (p.getId() == activeId)
+                || (activeId == -1 && pos == 0);
 
         h.tvName.setText(p.getName().isEmpty() ? p.getDisplayUrl() : p.getName());
 
@@ -60,7 +61,8 @@ public class ProviderListAdapter extends RecyclerView.Adapter<ProviderListAdapte
 
         // Clicking the row: only activate if NOT already active
         h.itemView.setOnClickListener(v -> {
-            onActivate.onClick(p);
+            if (!active) onActivate.onClick(p);
+            // If already active (ticked), do nothing — don't reload
         });
 
         h.btnMore.setOnClickListener(v -> onMore.onMore(p));
@@ -69,7 +71,7 @@ public class ProviderListAdapter extends RecyclerView.Adapter<ProviderListAdapte
     @Override public int getItemCount() { return items == null ? 0 : items.size(); }
 
     static class VH extends RecyclerView.ViewHolder {
-        CheckBox rbActive;
+        RadioButton rbActive;
         TextView tvName, tvUrl;
         ImageButton btnMore;
         VH(View v) {

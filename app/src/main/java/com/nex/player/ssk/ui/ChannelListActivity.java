@@ -7,7 +7,9 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -44,6 +46,8 @@ public class ChannelListActivity extends AppCompatActivity {
     private ProgressBar   progressBar;
     private View          tvCategoryHeader, emptyState, searchBar;
     private TextView      tvCategoryHeaderText;
+    private LinearLayout  playlistChips;
+    private View          playlistBar;
 
     private GroupAdapter   groupAdapter;
     private ChannelAdapter channelAdapter;
@@ -74,6 +78,8 @@ public class ChannelListActivity extends AppCompatActivity {
         tvCategoryHeaderText = findViewById(R.id.tvCategoryHeaderText);
         emptyState           = findViewById(R.id.emptyState);
         searchBar            = findViewById(R.id.searchBar);
+        playlistChips        = findViewById(R.id.playlistChips);
+        playlistBar          = findViewById(R.id.playlistBar);
 
         rvGroups.setLayoutManager(new LinearLayoutManager(this));
         rvChannels.setLayoutManager(new LinearLayoutManager(this));
@@ -129,61 +135,129 @@ public class ChannelListActivity extends AppCompatActivity {
         rvChannels.setVisibility(View.VISIBLE);
     }
 
-    private void loadChannels() {
-        List<Provider> providers = AppPrefs.get(this).getActiveProviders();
-        if (providers.isEmpty()) {
-            Provider legacy = AppPrefs.get(this).getActiveProvider();
-            if (legacy != null) providers.add(legacy);
+    /** Providers to show right now: every playlist in "All" mode, otherwise just the active one. */
+    private List<Provider> selectedProviders() {
+        AppPrefs prefs = AppPrefs.get(this);
+        List<Provider> out = new ArrayList<>();
+        if (prefs.isViewAllPlaylists()) {
+            out.addAll(prefs.getProviders());
+        } else {
+            Provider p = prefs.getActiveProvider();
+            if (p != null) out.add(p);
         }
+        return out;
+    }
+
+    /** Chip row: [All] [Playlist 1] [Playlist 2] ... — only shown when 2+ playlists exist. */
+    private void buildPlaylistChips() {
+        AppPrefs prefs = AppPrefs.get(this);
+        List<Provider> all = prefs.getProviders();
+        playlistChips.removeAllViews();
+        if (all.size() < 2) { playlistBar.setVisibility(View.GONE); return; }
+        playlistBar.setVisibility(View.VISIBLE);
+
+        boolean viewAll = prefs.isViewAllPlaylists();
+        Provider active = prefs.getActiveProvider();
+
+        addChip("All (" + all.size() + ")", viewAll, () -> {
+            prefs.setViewAllPlaylists(true);
+            reloadForPlaylistChange();
+        });
+        for (Provider p : all) {
+            boolean sel = !viewAll && active != null && active.getId() == p.getId();
+            addChip(p.getName().isEmpty() ? p.getDisplayUrl() : p.getName(), sel, () -> {
+                prefs.setViewAllPlaylists(false);
+                prefs.setActiveProviderId(p.getId());
+                reloadForPlaylistChange();
+            });
+        }
+    }
+
+    private void addChip(String label, boolean selected, Runnable onClick) {
+        TextView chip = new TextView(this);
+        chip.setText(label);
+        chip.setMaxLines(1);
+        chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        chip.setMaxWidth((int) (200 * getResources().getDisplayMetrics().density));
+        chip.setTextSize(13);
+        chip.setTextColor(selected ? 0xFFFFFFFF : 0xFFB5BCCB);
+        chip.setTypeface(chip.getTypeface(), selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        chip.setBackgroundResource(selected ? R.drawable.bg_premium_pill : R.drawable.bg_premium_card);
+        int h = (int) (16 * getResources().getDisplayMetrics().density);
+        int v = (int) (8 * getResources().getDisplayMetrics().density);
+        chip.setPadding(h, v, h, v);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd((int) (8 * getResources().getDisplayMetrics().density));
+        chip.setLayoutParams(lp);
+        chip.setOnClickListener(x -> { if (!selected) onClick.run(); });
+        playlistChips.addView(chip);
+    }
+
+    private void reloadForPlaylistChange() {
+        currentGroup = null;
+        allChannels = new ArrayList<>();
+        searchBar.setVisibility(View.GONE);
+        loadChannels();
+    }
+
+    /** Fetch one playlist (cache first unless auto-reload is on). Runs on a worker thread. */
+    private List<Channel> fetchProviderChannels(Provider provider, boolean autoReload) throws Exception {
+        if (autoReload) {
+            ChannelCache.clear(this, provider.getId());
+        } else if (ChannelCache.hasCached(this, provider.getId())) {
+            List<Channel> cached = ChannelCache.load(this, provider.getId());
+            if (!cached.isEmpty()) return cached;
+        }
+        List<Channel> channels;
+        if (provider.getType() == Provider.TYPE_M3U_FILE) {
+            InputStream is = getContentResolver().openInputStream(
+                    android.net.Uri.parse(provider.getFilePath()));
+            channels = M3UParser.parse(is);
+        } else {
+            java.net.HttpURLConnection conn =
+                    (java.net.HttpURLConnection) new URL(provider.getUrl()).openConnection();
+            conn.setConnectTimeout(15_000);
+            conn.setReadTimeout(30_000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36");
+            channels = M3UParser.parse(conn.getInputStream());
+            conn.disconnect();
+        }
+        ChannelCache.save(this, provider.getId(), channels);
+        return channels;
+    }
+
+    private void loadChannels() {
+        buildPlaylistChips();
+        final List<Provider> providers = selectedProviders();
         if (providers.isEmpty()) { showEmpty(); return; }
 
-        final List<Provider> selected = new ArrayList<>(providers);
         final boolean autoReload = AppPrefs.get(this).isAutoReload();
-        if (autoReload) for (Provider provider : selected) ChannelCache.clear(this, provider.getId());
-
-        if (!autoReload) {
-            List<Channel> cachedAll = new ArrayList<>();
-            boolean allCached = true;
-            for (Provider provider : selected) {
-                if (!ChannelCache.hasCached(this, provider.getId())) { allCached = false; break; }
-                cachedAll.addAll(ChannelCache.load(this, provider.getId()));
-            }
-            if (allCached && !cachedAll.isEmpty()) {
-                AppPrefs.get(this).setFromCache(true);
-                displayChannels(cachedAll);
-                return;
-            }
-        }
-
         AppPrefs.get(this).setFromCache(false);
         progressBar.setVisibility(View.VISIBLE);
+
         executor.execute(() -> {
-            List<Channel> combined = new ArrayList<>();
-            List<String> failures = new ArrayList<>();
-            for (Provider provider : selected) {
+            List<Channel> merged = new ArrayList<>();
+            String firstError = null;
+            int okCount = 0;
+            for (Provider provider : providers) {
                 try {
-                    List<Channel> channels;
-                    if (provider.getType() == Provider.TYPE_M3U_FILE) {
-                        InputStream is = getContentResolver().openInputStream(android.net.Uri.parse(provider.getFilePath()));
-                        channels = M3UParser.parse(is);
-                    } else {
-                        java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new URL(provider.getUrl()).openConnection();
-                        conn.setConnectTimeout(15_000); conn.setReadTimeout(30_000);
-                        conn.setInstanceFollowRedirects(true);
-                        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36");
-                        try { channels = M3UParser.parse(conn.getInputStream()); } finally { conn.disconnect(); }
-                    }
-                    ChannelCache.save(this, provider.getId(), channels);
-                    combined.addAll(channels);
-                    loadEpgAsync(provider, channels);
-                } catch (Exception e) { failures.add(provider.getName() + ": " + e.getMessage()); }
+                    List<Channel> list = fetchProviderChannels(provider, autoReload);
+                    merged.addAll(list);
+                    okCount++;
+                    loadEpgAsync(provider, list);
+                } catch (Exception e) {
+                    if (firstError == null) firstError = provider.getName() + ": " + e.getMessage();
+                }
             }
-            final List<Channel> result = combined;
-            final List<String> errors = failures;
+            final List<Channel> result = merged;
+            final String err = firstError;
+            final boolean allFailed = okCount == 0;
             handler.post(() -> {
                 progressBar.setVisibility(View.GONE);
-                if (result.isEmpty() && !errors.isEmpty()) Toast.makeText(this, "Could not load selected playlists", Toast.LENGTH_LONG).show();
-                displayChannels(result);
+                if (err != null) Toast.makeText(this, "Error: " + err, Toast.LENGTH_LONG).show();
+                if (allFailed) showEmpty(); else displayChannels(result);
             });
         });
     }
@@ -197,14 +271,13 @@ public class ChannelListActivity extends AppCompatActivity {
         executor.execute(() -> {
             EpgParser.applyEpg(finalEpgUrl, channels);
             handler.post(() -> {
-                // Refresh the visible list after EPG applied
                 if (channelAdapter != null) channelAdapter.notifyDataSetChanged();
             });
         });
     }
 
     private void refreshChannels() {
-        for (Provider provider : AppPrefs.get(this).getActiveProviders()) ChannelCache.clear(this, provider.getId());
+        for (Provider provider : selectedProviders()) ChannelCache.clear(this, provider.getId());
         currentGroup = null;
         allChannels.clear();
         loadChannels();
@@ -276,8 +349,7 @@ public class ChannelListActivity extends AppCompatActivity {
     private void openPlayer(Channel channel) {
         AppPrefs.get(this).addRecentChannel(channel.getName());
         startActivity(new Intent(this, PlayerActivity.class)
-                .putExtra(PlayerActivity.EXTRA_CHANNEL, channel)
-                .putExtra(PlayerActivity.EXTRA_CHANNELS, new ArrayList<>(allChannels)));
+                .putExtra(PlayerActivity.EXTRA_CHANNEL, channel));
     }
 
     @Override
