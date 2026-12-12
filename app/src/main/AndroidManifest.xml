@@ -16,6 +16,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false"/>
 
     <application
+        android:name=".NexApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/ic_tv_banner"
@@ -31,7 +32,6 @@
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true"
-            android:screenOrientation="portrait"
             android:theme="@style/Theme.NexPlayer.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

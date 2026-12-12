@@ -143,6 +143,10 @@ public class ChannelListActivity extends AppCompatActivity {
 
     /** Chip row: [All] + one chip per playlist. Chips switch playlists on/off (multi-select). */
     private void buildPlaylistChips() {
+        try { buildPlaylistChipsInternal(); } catch (Exception e) { playlistBar.setVisibility(View.GONE); }
+    }
+
+    private void buildPlaylistChipsInternal() {
         AppPrefs prefs = AppPrefs.get(this);
         List<Provider> all = prefs.getProviders();
         playlistChips.removeAllViews();
@@ -156,7 +160,7 @@ public class ChannelListActivity extends AppCompatActivity {
         });
         for (Provider p : all) {
             boolean sel = active.contains(p.getId());
-            addChip(p.getName().isEmpty() ? p.getDisplayUrl() : p.getName(), sel, () -> {
+            addChip((p.getName() == null || p.getName().isEmpty()) ? String.valueOf(p.getDisplayUrl()) : p.getName(), sel, () -> {
                 if (!prefs.setProviderActive(p.getId(), !sel)) {
                     Toast.makeText(this, "At least one playlist must stay active", Toast.LENGTH_SHORT).show();
                     return;

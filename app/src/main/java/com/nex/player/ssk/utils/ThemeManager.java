@@ -114,13 +114,13 @@ public final class ThemeManager {
         if (themeRow != null) {
             themeRow.setBackground(rounded(p.card, 12));
             if (TvUtil.isTv(activity)) TvUtil.focusify(p.accent, 12, false, themeRow);
-            else { themeRow.setForeground(accentRipple(p.accent)); themeRow.setFocusable(true); }
+            else { if (android.os.Build.VERSION.SDK_INT >= 23) themeRow.setForeground(accentRipple(p.accent)); themeRow.setFocusable(true); }
         }
         View addBtn = activity.findViewById(R.id.btnAddProvider);
         if (addBtn != null) {
             addBtn.setBackground(roundedGradient(p.accent, p.accentDark, 0));
             if (TvUtil.isTv(activity)) TvUtil.focusify(Color.WHITE, 0, false, addBtn);
-            else { addBtn.setForeground(accentRipple(Color.WHITE)); addBtn.setFocusable(true); }
+            else { if (android.os.Build.VERSION.SDK_INT >= 23) addBtn.setForeground(accentRipple(Color.WHITE)); addBtn.setFocusable(true); }
         }
         TextView subtitle = activity.findViewById(R.id.tvThemeSubtitle);
         if (subtitle != null) subtitle.setTextColor(p.accent);

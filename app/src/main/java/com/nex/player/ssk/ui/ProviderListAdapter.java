@@ -52,7 +52,8 @@ public class ProviderListAdapter extends RecyclerView.Adapter<ProviderListAdapte
         boolean active = activeIds.contains(p.getId());
         float density  = h.itemView.getResources().getDisplayMetrics().density;
 
-        h.tvName.setText(p.getName().isEmpty() ? p.getDisplayUrl() : p.getName());
+        String nm = p.getName();
+        h.tvName.setText(nm == null || nm.isEmpty() ? String.valueOf(p.getDisplayUrl()) : nm);
         // Provider text follows the app theme: active playlists use the accent colour.
         h.tvName.setTextColor(active ? palette.accent : Color.WHITE);
         h.tvUrl.setTextColor(palette.muted);
