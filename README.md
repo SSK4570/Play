@@ -6,9 +6,9 @@
 
 ### YOUR PLAYLISTS. YOUR SCREEN. YOUR PLAYBACK.
 
-**A Premium IPTV Player for Android Mobile & Android TV**
+**A Premium IPTV Player for Android Mobile, Tablet & Android TV.**
 
-Watch your own M3U/M3U8 playlists with a clean interface, powerful playback, and a premium experience — on your phone, tablet, or television.
+Manage your own M3U/M3U8 playlists, explore channels, and enjoy powerful playback with a premium interface designed for every Android screen.
 
 <br/>
 
@@ -18,7 +18,7 @@ Watch your own M3U/M3U8 playlists with a clean interface, powerful playback, and
 [![Release](https://img.shields.io/github/v/release/SSK4570/Play?style=for-the-badge&color=E83D5B)](https://github.com/SSK4570/Play/releases)
 [![License](https://img.shields.io/badge/LICENSE-MIT-purple?style=for-the-badge)](LICENSE)
 
-**MADE WITH ❤️ BY [@SSK4570](https://github.com/SSK4570)**
+**DEVELOPED WITH ❤️ BY [@SSK4570](https://github.com/SSK4570)**
 
 <br/>
 
@@ -30,66 +30,130 @@ Watch your own M3U/M3U8 playlists with a clean interface, powerful playback, and
 
 ---
 
-## 📱 ONE APP. MULTIPLE SCREENS.
+# 📸 APP SCREENSHOTS
 
-NEX PLAYER+ is designed to work across different Android devices.
+<div align="center">
 
-| 📱 Android Mobile | 📲 Android Tablet | 📺 Android TV |
-|:---:|:---:|:---:|
-| Touch-friendly interface | Large-screen layout | Remote-friendly interface |
-| Easy channel browsing | Comfortable viewing | D-pad navigation |
-| Premium player controls | Responsive UI | Focus highlights |
+### 🏠 HOME SCREEN
 
-**Enjoy your playlists on your phone, tablet, or Android TV.**
+<img src="docs/screenshots/01-home.jpg" width="85%" alt="NEX PLAYER+ Home Screen" />
+
+*Premium home interface with quick access to your playlists and channels.*
+
+<br/><br/>
+
+### ⚡ QUICK ACCESS
+
+<img src="docs/screenshots/02-quick-access.jpg" width="85%" alt="Quick Access Screen" />
+
+*Easy access to your favourite app features.*
+
+<br/><br/>
+
+### 📺 CHANNEL GROUPS
+
+<img src="docs/screenshots/03-channels.jpg" width="85%" alt="Channel Groups Screen" />
+
+*Browse channels, groups and recent channels in one place.*
+
+<br/><br/>
+
+### ➕ ADD PROVIDER
+
+<img src="docs/screenshots/04-add-provider.jpg" width="85%" alt="Add Provider Screen" />
+
+*Manage your own playlist providers.*
+
+<br/><br/>
+
+### 🔗 ADD M3U PLAYLIST
+
+<img src="docs/screenshots/05-add-playlist.jpg" width="85%" alt="Add Playlist Screen" />
+
+*Add an M3U/M3U8 playlist using a URL or supported local file.*
+
+<br/><br/>
+
+### ⚙️ SETTINGS
+
+<img src="docs/screenshots/06-settings.jpg" width="85%" alt="Settings Screen" />
+
+*Customize themes and application preferences.*
+
+</div>
 
 ---
 
-## ✨ ABOUT NEX PLAYER+
+# 📱 ONE APP. EVERY ANDROID SCREEN.
 
-NEX PLAYER+ is a premium Android media player built for users who want to manage and play their own IPTV playlists.
+NEX PLAYER+ is designed for multiple Android device types.
 
-Import M3U/M3U8 playlists, organize channels into groups, search for channels, view programme information, and enjoy playback through AndroidX Media3.
+| Feature | 📱 Mobile | 📲 Tablet | 📺 Android TV |
+|---|:---:|:---:|:---:|
+| Premium interface | ✅ | ✅ | ✅ |
+| Playlist management | ✅ | ✅ | ✅ |
+| Channel browsing | ✅ | ✅ | ✅ |
+| Video playback | ✅ | ✅ | ✅ |
+| Search channels | ✅ | ✅ | ✅ |
+| Theme selection | ✅ | ✅ | ✅ |
+| Remote navigation | — | — | ✅ |
+| D-pad focus support | — | — | ✅ |
 
-The application is designed with a modern dark interface, customizable themes, and dedicated experiences for mobile and Android TV.
+**Mobile:** Touch-friendly interface and responsive layouts.
 
-> ⚠️ NEX PLAYER+ does not provide or distribute TV channels, playlists, streams, or copyrighted media. Users must add content they are legally authorized to access.
+**Tablet:** Comfortable large-screen experience.
+
+**Android TV:** Remote-friendly navigation with D-pad and focus highlights.
 
 ---
 
-## 🚀 FEATURES
+# ✨ ABOUT NEX PLAYER+
 
-### 📚 Playlist & Provider Management
+NEX PLAYER+ is a premium Android media player built around user-provided IPTV playlists.
 
-- Add M3U and M3U8 playlists using a URL or local file.
+Import your M3U/M3U8 playlists, organize channels into groups, search for channels, manage providers, view programme information and enjoy playback powered by AndroidX Media3.
+
+Designed with a modern dark interface, customizable themes and dedicated experiences for Android phones, tablets and televisions.
+
+> ⚠️ NEX PLAYER+ does not include or distribute TV channels, playlists, streams or copyrighted media. Users must add content they are legally authorized to access.
+
+---
+
+# 🚀 FEATURES
+
+## 📚 PLAYLIST & PROVIDER MANAGEMENT
+
+- Add M3U/M3U8 playlists through a URL.
+- Support local playlist files where available.
 - Manage multiple playlist providers.
 - Activate and deactivate providers.
-- Edit, reload, and remove providers.
-- Load channels from active playlists.
-- Quick provider switching from the channel screen.
-- Support playlist logos and channel metadata.
+- Edit and remove providers.
+- Reload playlists.
+- Combine channels from active providers.
+- Display channel logos and metadata.
 - XMLTV EPG URL support.
 - Automatic playlist reload option.
 
-### 📺 Smart Channel Browsing
+## 📺 SMART CHANNEL BROWSING
 
 - Browse channels by groups.
 - Display channel logos.
-- Show channel counts.
-- Recent channels list.
+- Channel counts.
+- Recent channels.
 - Search across active playlists.
 - Organized channel listing.
-- Easy channel switching.
+- Quick channel switching.
 
-### 🎬 PREMIUM MEDIA PLAYER
+## 🎬 PREMIUM MEDIA PLAYER
 
 Powered by AndroidX Media3 / ExoPlayer.
 
 - Premium dark player interface.
-- Channel name and logo display.
+- Channel name and logo.
 - Play and pause controls.
 - Rewind and forward controls.
 - Theme-coloured playback progress.
-- Video Fit, Fill, and Zoom modes.
+- Fit, Fill and Zoom display modes.
 - Video quality selection.
 - Audio track selection.
 - Playback speed control.
@@ -98,22 +162,22 @@ Powered by AndroidX Media3 / ExoPlayer.
 - Picture-in-Picture support.
 - Screen lock and unlock.
 - Buffering indicator.
-- EPG information in the player.
+- EPG information in player.
 
-**Quality & Audio**
-
-Select available video and audio tracks from a dedicated selection interface.
+### 🎚️ QUALITY & AUDIO
 
 - Automatic quality selection.
 - Available manual video resolutions.
-- Audio language and track selection.
-- Available codec and bitrate information.
+- Audio language selection.
+- Available codec information.
+- Available bitrate information.
+- Dedicated Video and Audio selection tabs.
 
-Available options depend on the stream.
+Available options depend on the tracks supplied by the stream.
 
-### 🎨 PREMIUM THEMES
+## 🎨 PREMIUM THEMES
 
-Choose the appearance that suits your style.
+Choose your preferred interface colour.
 
 | Theme | Accent |
 |---|---|
@@ -122,13 +186,17 @@ Choose the appearance that suits your style.
 | Dark & Purple | 🟣 Purple |
 | Dark & Blue | 🔵 Blue |
 
-Theme colours are applied throughout the supported interface, including settings, dialogs, selection panels, and player controls.
+Theme colours are applied throughout supported screens, dialogs, selection panels and player controls.
 
-### 📺 ANDROID TV EXPERIENCE
+---
 
-NEX PLAYER+ is designed for television screens as well as mobile devices.
+# 📺 ANDROID TV SUPPORT
 
-- Android TV-friendly interface.
+NEX PLAYER+ is designed to work on Android TV devices as well as mobile devices.
+
+### TV FEATURES
+
+- TV-friendly home interface.
 - D-pad navigation.
 - Remote-control support.
 - Clear focus highlights.
@@ -136,40 +204,9 @@ NEX PLAYER+ is designed for television screens as well as mobile devices.
 - Select and play channels.
 - Add and manage providers.
 - Open application settings.
-- Navigate using OK, Back, and media keys.
+- Navigate using OK, Back and media keys.
 
-No touchscreen is required for supported remote-navigation flows.
-
-### 📱 MOBILE EXPERIENCE
-
-Designed for Android phones and tablets.
-
-- Touch-friendly navigation.
-- Responsive layouts.
-- Easy playlist management.
-- Quick channel search.
-- Simple playback controls.
-- Portrait and landscape viewing.
-
----
-
-## 🎞️ SUPPORTED PLAYBACK FORMATS
-
-| Format | Playback module |
-|---|---|
-| HLS (`.m3u8`) | Media3 HLS |
-| MPEG-DASH (`.mpd`) | Media3 DASH |
-| SmoothStreaming | Media3 SmoothStreaming |
-| RTSP | Media3 RTSP |
-| Progressive media | Media3 ExoPlayer |
-
-Playback depends on stream availability, device compatibility, codecs, DRM configuration, and network conditions.
-
-Some quality, audio, and subtitle options appear only when the stream provides those tracks.
-
----
-
-## 🎮 ANDROID TV REMOTE CONTROLS
+### 🎮 TV REMOTE CONTROLS
 
 | Remote Button | Action |
 |---|---|
@@ -184,7 +221,46 @@ Some quality, audio, and subtitle options appear only when the stream provides t
 
 ---
 
-## 🧰 TECHNOLOGY STACK
+# 📱 ANDROID MOBILE SUPPORT
+
+Designed for Android phones and tablets.
+
+- Responsive layouts.
+- Touch-friendly navigation.
+- Easy playlist management.
+- Quick channel search.
+- Premium playback controls.
+- Portrait and landscape viewing.
+- Picture-in-Picture support.
+
+---
+
+# 🎞️ SUPPORTED PLAYBACK FORMATS
+
+| Format | Playback Module |
+|---|---|
+| HLS (`.m3u8`) | Media3 HLS |
+| MPEG-DASH (`.mpd`) | Media3 DASH |
+| SmoothStreaming | Media3 SmoothStreaming |
+| RTSP | Media3 RTSP |
+| Progressive media (MP4, etc.) | Media3 ExoPlayer |
+
+Playback depends on stream availability, codecs, DRM configuration, network conditions and device compatibility.
+
+---
+
+# 📡 EPG SUPPORT
+
+NEX PLAYER+ supports XMLTV Electronic Programme Guide data.
+
+- Configure an EPG URL for a provider.
+- Use playlist `x-tvg-url` as a fallback.
+- Display programme information when matching data exists.
+- Enable or disable EPG information in the player.
+
+---
+
+# 🧰 TECHNOLOGY STACK
 
 - Java
 - Android SDK
@@ -202,7 +278,7 @@ Some quality, audio, and subtitle options appear only when the stream provides t
 
 ---
 
-## 📦 APPLICATION INFORMATION
+# 📦 APPLICATION INFORMATION
 
 | Property | Details |
 |---|---|
@@ -220,9 +296,7 @@ Some quality, audio, and subtitle options appear only when the stream provides t
 
 ---
 
-## 📥 DOWNLOAD & INSTALL
-
-### Download Latest Version
+# 📥 DOWNLOAD & INSTALL
 
 <div align="center">
 
@@ -240,10 +314,175 @@ Some quality, audio, and subtitle options appear only when the stream provides t
 
 ---
 
-## 🛠️ BUILD FROM SOURCE
+# 🛠️ BUILD FROM SOURCE
 
 ### Clone Repository
 
 ```bash
 git clone https://github.com/SSK4570/Play.git
 cd Play
+```
+
+### Requirements
+
+- Android Studio
+- JDK 17
+- Android SDK
+- Gradle 8.4
+
+### Build Debug APK
+
+```bash
+gradle --no-daemon assembleDebug
+```
+
+### Build Release APK
+
+```bash
+gradle --no-daemon assembleRelease
+```
+
+---
+
+# 🤖 GITHUB ACTIONS AUTOMATION
+
+NEX PLAYER+ uses GitHub Actions for automated Android builds.
+
+The workflow can:
+
+- Build Debug APK.
+- Build Release APK.
+- Sign release APKs.
+- Verify release signatures.
+- Upload APK artifacts.
+- Publish GitHub Releases.
+
+### Required Repository Secrets
+
+| Secret | Purpose |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | Base64 encoded signing keystore |
+| `RELEASE_STORE_PASSWORD` | Keystore password |
+| `RELEASE_KEY_ALIAS` | Signing key alias |
+| `RELEASE_KEY_PASSWORD` | Signing key password |
+
+**Security:** Never upload your keystore or signing passwords to the public repository.
+
+---
+
+# 📝 PLAYLIST EXAMPLE
+
+```m3u
+#EXTM3U
+
+#EXTINF:-1 tvg-id="channel.id" tvg-name="Demo Channel" tvg-logo="https://example.com/logo.png" group-title="News",Demo Channel
+https://example.com/live/stream.m3u8
+```
+
+Supported playlist metadata:
+
+- `tvg-id`
+- `tvg-name`
+- `tvg-logo`
+- `group-title`
+- `x-tvg-url`
+
+Stream playback may also use request headers supplied by the playlist.
+
+---
+
+# 📁 PROJECT STRUCTURE
+
+```text
+Play/
+│
+├── .github/
+│   └── workflows/
+│       └── android-release.yml
+│
+├── docs/
+│   ├── logo.png
+│   └── screenshots/
+│       ├── 01-home.jpg
+│       ├── 02-quick-access.jpg
+│       ├── 03-channels.jpg
+│       ├── 04-add-provider.jpg
+│       ├── 05-add-playlist.jpg
+│       └── 06-settings.jpg
+│
+├── app/
+│   ├── build.gradle
+│   └── src/
+│       └── main/
+│           ├── java/com/nex/player/ssk/
+│           │   ├── player/
+│           │   ├── provider/
+│           │   ├── ui/
+│           │   └── utils/
+│           │
+│           ├── res/
+│           └── AndroidManifest.xml
+│
+├── build.gradle
+├── settings.gradle
+├── README.md
+└── LICENSE
+```
+
+---
+
+# 🐞 REPORT BUGS
+
+Found a problem or have a suggestion?
+
+[![Report Issue](https://img.shields.io/badge/GITHUB-REPORT%20AN%20ISSUE-E83D5B?style=for-the-badge&logo=github)](https://github.com/SSK4570/Play/issues)
+
+When reporting an issue, include:
+
+- Device model.
+- Android version.
+- Mobile or Android TV.
+- Steps to reproduce.
+- Error message or screenshot.
+
+---
+
+# ⚠️ DISCLAIMER
+
+NEX PLAYER+ is a media-player application only.
+
+It does not host, provide, distribute, endorse or verify any playlist, channel, stream or programme.
+
+Users are responsible for the content and URLs they add and must ensure they have the legal right to access and use that content.
+
+The project authors are not responsible for third-party streams, playlists or user-supplied content.
+
+---
+
+# 📄 LICENSE
+
+This project is distributed under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+
+---
+
+<div align="center">
+
+<img src="docs/logo.png" alt="NEX PLAYER+ Logo" width="100" />
+
+# NEX PLAYER+
+
+### YOUR PLAYLISTS. YOUR SCREEN. YOUR PLAYBACK.
+
+**MADE WITH ❤️ BY [@SSK4570](https://github.com/SSK4570)**
+
+[⬇️ DOWNLOAD APK](https://github.com/SSK4570/Play/releases)
+
+[⭐ STAR THIS PROJECT](https://github.com/SSK4570/Play)
+
+**📱 ANDROID MOBILE · 📲 TABLET · 📺 ANDROID TV**
+
+*Thank you for supporting NEX PLAYER+!*
+
+</div>
