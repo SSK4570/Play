@@ -201,7 +201,9 @@ public class AppPrefs {
 
 
     // ── Multiple active playlists ─────────────────────────────────────────
-    private static final String KEY_ACTIVE_IDS = "active_provider_ids";
+    // New key name: an older app version stored "active_provider_ids" as a string SET (different type).
+    private static final String KEY_ACTIVE_IDS = "active_playlist_ids_json";
+    private static final String KEY_OLD_ACTIVE_SET = "active_provider_ids";
 
     private void saveActiveIds(List<Long> ids) {
         prefs.edit().putString(KEY_ACTIVE_IDS, gson.toJson(ids)).apply();
@@ -211,14 +213,29 @@ public class AppPrefs {
     public List<Long> getActiveProviderIds() {
         List<Provider> all = getProviders();
         List<Long> out = new ArrayList<>();
-        String json = prefs.getString(KEY_ACTIVE_IDS, null);
+        String json = null;
+        try { json = prefs.getString(KEY_ACTIVE_IDS, null); } catch (ClassCastException ignored) {}
+        if (json == null) {
+            // Migrate the old multi-select set, if this phone has one.
+            try {
+                java.util.Set<String> old = prefs.getStringSet(KEY_OLD_ACTIVE_SET, null);
+                if (old != null) {
+                    for (String x : old) {
+                        try {
+                            long id = Long.parseLong(x.trim());
+                            for (Provider p : all) if (p.getId() == id && !out.contains(id)) out.add(id);
+                        } catch (NumberFormatException ignored) {}
+                    }
+                }
+            } catch (ClassCastException ignored) {}
+        }
         if (json != null) {
             try {
                 List<Long> saved = gson.fromJson(json, new TypeToken<List<Long>>() {}.getType());
                 if (saved != null) for (Long id : saved)
                     for (Provider p : all) if (p.getId() == id && !out.contains(id)) out.add(id);
             } catch (Exception ignored) {}
-        } else {
+        } else if (out.isEmpty()) {
             Provider legacy = getActiveProvider();           // old single-active setting
             if (legacy != null) out.add(legacy.getId());
         }
@@ -258,7 +275,9 @@ public class AppPrefs {
     // ── Player resize mode (0 = Fit, 1 = Fill, 2 = Zoom) ──────────────────
     private static final String KEY_RESIZE_MODE = "player_resize_mode";
 
-    public int getResizeMode() { return prefs.getInt(KEY_RESIZE_MODE, 0); }
+    public int getResizeMode() {
+        try { return prefs.getInt(KEY_RESIZE_MODE, 0); } catch (ClassCastException e) { return 0; }
+    }
     public void setResizeMode(int mode) { prefs.edit().putInt(KEY_RESIZE_MODE, mode).apply(); }
 
 }
