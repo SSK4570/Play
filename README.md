@@ -38,7 +38,7 @@ Manage your own M3U/M3U8 playlists, explore channels, and enjoy powerful playbac
 
 <img src="docs/screenshots/01-home.jpg" width="85%" alt="NEX PLAYER+ Home Screen" />
 
-*Premium home interface with quick access to your playlists and channels.*
+*Premium home interface with quick access to playlists and channels.*
 
 <br/><br/>
 
@@ -123,7 +123,7 @@ Designed with a modern dark interface, customizable themes and dedicated experie
 
 ## 📚 PLAYLIST & PROVIDER MANAGEMENT
 
-- Add M3U/M3U8 playlists through a URL.
+- Add M3U and M3U8 playlists through a URL.
 - Support local playlist files where available.
 - Manage multiple playlist providers.
 - Activate and deactivate providers.
@@ -306,7 +306,9 @@ NEX PLAYER+ supports XMLTV Electronic Programme Guide data.
 
 </div>
 
-1. Open the Releases page.
+### Installation Steps
+
+1. Open the GitHub Releases page.
 2. Download the latest APK.
 3. Install it on your Android device.
 4. Add your own playlist.
@@ -330,47 +332,13 @@ cd Play
 - Android SDK
 - Gradle 8.4
 
-### Build Debug APK
-
-```bash
-gradle --no-daemon assembleDebug
-```
-
-### Build Release APK
-
-```bash
-gradle --no-daemon assembleRelease
-```
-
----
-
-# 🤖 GITHUB ACTIONS AUTOMATION
-
-NEX PLAYER+ uses GitHub Actions for automated Android builds.
-
-The workflow can:
-
-- Build Debug APK.
-- Build Release APK.
-- Sign release APKs.
-- Verify release signatures.
-- Upload APK artifacts.
-- Publish GitHub Releases.
-
-### Required Repository Secrets
-
-| Secret | Purpose |
-|---|---|
-| `RELEASE_KEYSTORE_BASE64` | Base64 encoded signing keystore |
-| `RELEASE_STORE_PASSWORD` | Keystore password |
-| `RELEASE_KEY_ALIAS` | Signing key alias |
-| `RELEASE_KEY_PASSWORD` | Signing key password |
-
-**Security:** Never upload your keystore or signing passwords to the public repository.
+Open the cloned project in Android Studio and allow Gradle to sync.
 
 ---
 
 # 📝 PLAYLIST EXAMPLE
+
+NEX PLAYER+ supports standard M3U playlist entries.
 
 ```m3u
 #EXTM3U
@@ -379,7 +347,7 @@ The workflow can:
 https://example.com/live/stream.m3u8
 ```
 
-Supported playlist metadata:
+### Supported Playlist Metadata
 
 - `tvg-id`
 - `tvg-name`
@@ -388,46 +356,6 @@ Supported playlist metadata:
 - `x-tvg-url`
 
 Stream playback may also use request headers supplied by the playlist.
-
----
-
-# 📁 PROJECT STRUCTURE
-
-```text
-Play/
-│
-├── .github/
-│   └── workflows/
-│       └── android-release.yml
-│
-├── docs/
-│   ├── logo.png
-│   └── screenshots/
-│       ├── 01-home.jpg
-│       ├── 02-quick-access.jpg
-│       ├── 03-channels.jpg
-│       ├── 04-add-provider.jpg
-│       ├── 05-add-playlist.jpg
-│       └── 06-settings.jpg
-│
-├── app/
-│   ├── build.gradle
-│   └── src/
-│       └── main/
-│           ├── java/com/nex/player/ssk/
-│           │   ├── player/
-│           │   ├── provider/
-│           │   ├── ui/
-│           │   └── utils/
-│           │
-│           ├── res/
-│           └── AndroidManifest.xml
-│
-├── build.gradle
-├── settings.gradle
-├── README.md
-└── LICENSE
-```
 
 ---
 
@@ -476,6 +404,8 @@ See [LICENSE](LICENSE) for details.
 ### YOUR PLAYLISTS. YOUR SCREEN. YOUR PLAYBACK.
 
 **MADE WITH ❤️ BY [@SSK4570](https://github.com/SSK4570)**
+
+<br/>
 
 [⬇️ DOWNLOAD APK](https://github.com/SSK4570/Play/releases)
 
