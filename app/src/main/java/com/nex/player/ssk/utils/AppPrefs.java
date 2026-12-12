@@ -20,6 +20,7 @@ public class AppPrefs {
     private static final int    MAX_RECENT          = 30;
 
     private final SharedPreferences prefs;
+    private final Context appContext;
     private final Gson gson;
 
     private static AppPrefs instance;
@@ -32,6 +33,7 @@ public class AppPrefs {
     }
 
     private AppPrefs(Context context) {
+        this.appContext = context;
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         gson = new Gson();
     }
@@ -160,6 +162,7 @@ public class AppPrefs {
     private static final String KEY_THEME = "app_theme";
 
     public String getTheme() {
+        if (TvUtil.isTv(appContext)) return THEME_DARK_PURPLE;   // Android TV is always Dark Purple
         return prefs.getString(KEY_THEME, THEME_DARK_RED);
     }
     public void setTheme(String theme) {

@@ -224,6 +224,10 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void showThemeDialog() {
+        if (TvUtil.isTv(this)) {
+            Toast.makeText(this, "On Android TV the theme is always Dark & Purple", Toast.LENGTH_SHORT).show();
+            return;
+        }
         String[] themes = {"Dark & Red", "Dark & Yellow", "Dark & Purple", "Dark & Blue"};
         String[] keys   = {AppPrefs.THEME_DARK_RED, AppPrefs.THEME_DARK_YELLOW,
                            AppPrefs.THEME_DARK_PURPLE, AppPrefs.THEME_DARK_BLUE};
