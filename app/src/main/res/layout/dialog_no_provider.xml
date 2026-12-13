@@ -32,7 +32,7 @@
         android:id="@+id/btnConfigureProvider"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="CONFIGURE PROVIDER"
+        android:text="@string/t_configure_provider"
         android:textColor="@color/textPrimary"
         android:textSize="14sp"
         android:textStyle="bold"

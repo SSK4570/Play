@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#090B11">
     <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:background="#0D1018" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp">
         <ImageButton android:id="@+id/btnBackToolbar" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_arrow_back" android:tint="#FFFFFF" android:background="?attr/selectableItemBackgroundBorderless"/>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ADD PROVIDER" android:textColor="#F4F5F9" android:textSize="14sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.12" android:paddingStart="10dp"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/t_add_provider_2" android:textColor="#F4F5F9" android:textSize="14sp" android:fontFamily="sans-serif-bold" android:letterSpacing="0.12" android:paddingStart="10dp"/>
         <ImageButton android:id="@+id/btnHelp" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_help" android:tint="#AEB4C2" android:background="?attr/selectableItemBackgroundBorderless"/>
     </LinearLayout>
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
@@ -10,25 +10,25 @@
             <FrameLayout android:layout_width="92dp" android:layout_height="92dp" android:layout_marginTop="34dp" android:background="@drawable/bg_premium_icon">
                 <ImageView android:layout_width="46dp" android:layout_height="46dp" android:layout_gravity="center" android:src="@drawable/ic_tv" android:tint="#FFFFFF"/>
             </FrameLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bring your channels\ntogether." android:textColor="#FFFFFF" android:textSize="28sp" android:fontFamily="sans-serif-black" android:gravity="center" android:layout_marginTop="22dp"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Connect a playlist to start watching your favourite streams." android:textColor="#9BA2B1" android:textSize="14sp" android:gravity="center" android:lineSpacingExtra="3dp" android:layout_marginTop="10dp" android:layout_marginBottom="28dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/t_bring_your_channels_ntogether" android:textColor="#FFFFFF" android:textSize="28sp" android:fontFamily="sans-serif-black" android:gravity="center" android:layout_marginTop="22dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/t_connect_a_playlist_to_start_watching_y" android:textColor="#9BA2B1" android:textSize="14sp" android:gravity="center" android:lineSpacingExtra="3dp" android:layout_marginTop="10dp" android:layout_marginBottom="28dp"/>
             <LinearLayout android:id="@+id/optPlaylistUrl" android:layout_width="match_parent" android:layout_height="94dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="18dp" android:background="@drawable/bg_premium_card" android:foreground="?attr/selectableItemBackground">
                 <FrameLayout android:layout_width="54dp" android:layout_height="54dp" android:background="#48202D"><ImageView android:layout_width="27dp" android:layout_height="27dp" android:layout_gravity="center" android:src="@drawable/ic_file" android:tint="#FFFFFF"/></FrameLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Add playlist URL" android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-bold"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="M3U / M3U8 network playlist" android:textColor="#929AAA" android:textSize="12sp" android:layout_marginTop="5dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/t_add_playlist_url" android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/t_m3u_m3u8_network_playlist" android:textColor="#929AAA" android:textSize="12sp" android:layout_marginTop="5dp"/>
                 </LinearLayout>
                 <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:tint="#F06A83"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/optPlaylistFile" android:layout_width="match_parent" android:layout_height="94dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="18dp" android:layout_marginTop="14dp" android:background="@drawable/bg_premium_card" android:foreground="?attr/selectableItemBackground">
                 <FrameLayout android:layout_width="54dp" android:layout_height="54dp" android:background="#242A38"><ImageView android:layout_width="27dp" android:layout_height="27dp" android:layout_gravity="center" android:src="@drawable/ic_attach" android:tint="#FFFFFF"/></FrameLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Import playlist file" android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-bold"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Choose a playlist from your device" android:textColor="#929AAA" android:textSize="12sp" android:layout_marginTop="5dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/t_import_playlist_file" android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/t_choose_a_playlist_from_your_device" android:textColor="#929AAA" android:textSize="12sp" android:layout_marginTop="5dp"/>
                 </LinearLayout>
                 <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:tint="#929AAA"/>
             </LinearLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Only add playlists and streams you are authorized to access." android:textColor="#697284" android:textSize="11sp" android:gravity="center" android:layout_marginTop="26dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/t_only_add_playlists_and_streams_you_are" android:textColor="#697284" android:textSize="11sp" android:gravity="center" android:layout_marginTop="26dp"/>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

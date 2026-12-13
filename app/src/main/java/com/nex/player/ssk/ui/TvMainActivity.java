@@ -99,9 +99,11 @@ public class TvMainActivity extends AppCompatActivity {
         rvGroups.setAdapter(groupAdapter);
 
         // Selecting a channel with OK plays it (Recent is saved by the player once it starts).
-        channelAdapter = new ChannelAdapter(new ArrayList<>(), ch ->
-                startActivity(new Intent(this, PlayerActivity.class)
-                        .putExtra(PlayerActivity.EXTRA_CHANNEL, ch)));
+        channelAdapter = new ChannelAdapter(new ArrayList<>(), ch -> {
+            com.nex.player.ssk.player.PlaybackQueue.set(channelAdapter.getItems());
+            startActivity(new Intent(this, PlayerActivity.class)
+                    .putExtra(PlayerActivity.EXTRA_CHANNEL, ch));
+        });
         rvChannels.setAdapter(channelAdapter);
     }
 

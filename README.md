@@ -188,6 +188,12 @@ Choose your preferred interface colour.
 
 Theme colours are applied throughout supported screens, dialogs, selection panels and player controls.
 
+## 🌐 LANGUAGES
+
+- English is selected by default.
+- Choose any language from **Settings → Language**, with a built-in search box.
+- App text is translated for Hindi, Spanish, French, Arabic, Portuguese, Russian, Bengali, Urdu, Indonesian and Turkish. Other languages show English text until a translation is added.
+
 ---
 
 # 📺 ANDROID TV SUPPORT
@@ -214,7 +220,7 @@ NEX PLAYER+ is designed to work on Android TV devices as well as mobile devices.
 | OK / Enter | Select or open |
 | Back | Go back |
 | Menu | Open settings, where supported |
-| Left / Right | Seek in player, where supported |
+| Left / Right | Previous / next channel in player |
 | Play / Pause | Control playback |
 | Rewind | Rewind playback |
 | Fast Forward | Forward playback |

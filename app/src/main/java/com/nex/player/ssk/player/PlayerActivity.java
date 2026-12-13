@@ -1,6 +1,7 @@
 package com.nex.player.ssk.player;
 
 import android.app.Dialog;
+import android.content.Intent;
 import android.app.PictureInPictureParams;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -610,6 +611,21 @@ public class PlayerActivity extends AppCompatActivity {
         keepControlsAlive();
     }
 
+    /** Go to the previous (-1) or next (+1) channel of the list the user came from. */
+    private void switchChannel(int delta) {
+        Channel next = PlaybackQueue.neighbour(channel, delta);
+        if (next == null) {
+            Toast.makeText(this, "No other channel", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, (delta > 0 ? "\u25B6  " : "\u25C0  ") + next.getName(), Toast.LENGTH_SHORT).show();
+        Intent i = new Intent(this, PlayerActivity.class).putExtra(EXTRA_CHANNEL, next);
+        finish();
+        overridePendingTransition(0, 0);
+        startActivity(i);
+        overridePendingTransition(0, 0);
+    }
+
     /** Remote control: OK / D-pad opens controls; left/right seek; media keys work everywhere. */
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
@@ -623,6 +639,10 @@ public class PlayerActivity extends AppCompatActivity {
                 else togglePlayPause();
                 updatePlayPauseIcon();
                 return true;
+            case KeyEvent.KEYCODE_CHANNEL_UP:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:         if (!locked) switchChannel(1);  return true;
+            case KeyEvent.KEYCODE_CHANNEL_DOWN:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:     if (!locked) switchChannel(-1); return true;
             case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: if (!locked) seekBy(15_000); return true;
             case KeyEvent.KEYCODE_MEDIA_REWIND:       if (!locked) seekBy(-5_000); return true;
             default: break;
@@ -633,8 +653,9 @@ public class PlayerActivity extends AppCompatActivity {
         if (nav) {
             if (locked) { showControlsOverlay(); return true; }        // only the lock button is usable
             if (!controlsVisible) {
-                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT)  { seekBy(-10_000); return true; }
-                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { seekBy(10_000);  return true; }
+                // Remote: LEFT = previous channel, RIGHT = next channel
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT)  { switchChannel(-1); return true; }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { switchChannel(1);  return true; }
                 showControlsOverlay();
                 return true;
             }

@@ -30,7 +30,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Settings"
+            android:text="@string/t_settings_2"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -54,7 +54,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="PROVIDER"
+                android:text="@string/t_provider"
                 android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
@@ -82,7 +82,7 @@
                         android:id="@+id/tvNoProviders"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="No providers added yet"
+                        android:text="@string/t_no_providers_added_yet"
                         android:textColor="#666666"
                         android:textSize="13sp"
                         android:padding="16dp"
@@ -114,7 +114,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ADD PROVIDER"
+                            android:text="@string/t_add_provider_2"
                             android:textColor="#FFFFFF"
                             android:textSize="14sp"
                             android:textStyle="bold"
@@ -129,7 +129,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="VISUAL STYLE"
+                android:text="@string/t_visual_style"
                 android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
@@ -174,7 +174,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Theme"
+                            android:text="@string/t_theme"
                             android:textColor="#FFFFFF"
                             android:textSize="15sp"/>
 
@@ -182,7 +182,67 @@
                             android:id="@+id/tvThemeSubtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Dark &amp; Red"
+                            android:text="@string/t_dark_red"
+                            android:textColor="#CC0000"
+                            android:textSize="12sp"/>
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:tint="#444444"/>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- ── LANGUAGE ───────────────────────────────────────────── -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:cardBackgroundColor="#161616"
+                app:cardCornerRadius="10dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:id="@+id/rowLanguage"
+                    android:layout_width="match_parent"
+                    android:layout_height="72dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:focusable="true"
+                    android:clickable="true">
+
+                    <TextView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:gravity="center"
+                        android:text="A文"
+                        android:textColor="#AAAAAA"
+                        android:textSize="13sp"
+                        android:textStyle="bold"/>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/t_language"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"/>
+
+                        <TextView
+                            android:id="@+id/tvLanguageSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="English"
                             android:textColor="#CC0000"
                             android:textSize="12sp"/>
                     </LinearLayout>
@@ -199,7 +259,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="PLAYER"
+                android:text="@string/t_player"
                 android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
@@ -248,14 +308,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Auto Reload Playlist"
+                                android:text="@string/t_auto_reload_playlist"
                                 android:textColor="#FFFFFF"
                                 android:textSize="15sp"/>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Reload on every app open"
+                                android:text="@string/t_reload_on_every_app_open"
                                 android:textColor="#666666"
                                 android:textSize="12sp"/>
                         </LinearLayout>
@@ -276,7 +336,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="EPG TELEGUIDE"
+                android:text="@string/t_epg_teleguide"
                 android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"
@@ -319,14 +379,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="EPG in Player"
+                            android:text="@string/t_epg_in_player"
                             android:textColor="#FFFFFF"
                             android:textSize="15sp"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Show now/next guide bar in player"
+                            android:text="@string/t_show_now_next_guide_bar_in_player"
                             android:textColor="#666666"
                             android:textSize="12sp"/>
                     </LinearLayout>
@@ -346,7 +406,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="ABOUT"
+                android:text="@string/t_about"
                 android:textColor="#CC0000"
                 android:textSize="11sp"
                 android:letterSpacing="0.1"

@@ -42,7 +42,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="YOUR ENTERTAINMENT HUB"
+                    android:text="@string/t_your_entertainment_hub"
                     android:textColor="#858D9E"
                     android:textSize="8sp"
                     android:letterSpacing="0.18"
@@ -89,20 +89,20 @@
             <TextView
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:id="@+id/tvWelcomeAccent"
-                android:text="WELCOME BACK"
+                android:text="@string/t_welcome_back"
                 android:textColor="#F16A83" android:textSize="11sp"
                 android:fontFamily="sans-serif-bold" android:letterSpacing="0.22" />
 
             <TextView
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Your entertainment.\nAll in one place."
+                android:text="@string/t_your_entertainment_nall_in_one_place"
                 android:textColor="#F7F8FC" android:textSize="29sp"
                 android:fontFamily="sans-serif-black" android:lineSpacingExtra="-3dp"
                 android:includeFontPadding="false" android:layout_marginTop="13dp" />
 
             <TextView
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Bring your favourite channels together."
+                android:text="@string/t_bring_your_favourite_channels_together"
                 android:textColor="#A5ACBA" android:textSize="14sp"
                 android:lineSpacingExtra="2dp" android:layout_marginTop="11dp" />
 
@@ -121,7 +121,7 @@
                     android:gravity="end|center_vertical">
                     <TextView
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="●  READY WHEN YOU ARE"
+                        android:text="@string/t_ready_when_you_are"
                         android:textColor="#66E0B4" android:textSize="10sp"
                         android:fontFamily="sans-serif-medium" android:letterSpacing="0.035"
                         android:background="@drawable/bg_status_ready"
@@ -142,19 +142,19 @@
                 <TextView
                     android:id="@+id/tvLiveStream"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Live TV" android:textColor="#FFFFFF"
+                    android:text="@string/t_live_tv" android:textColor="#FFFFFF"
                     android:textSize="25sp" android:fontFamily="sans-serif-black"
                     android:layout_marginTop="13dp" />
                 <TextView
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Your channels, one tap away"
+                    android:text="@string/t_your_channels_one_tap_away"
                     android:textColor="#C0C5D0" android:textSize="13sp"
                     android:layout_marginTop="5dp" />
 
                 <TextView
                     android:id="@+id/btnExploreChannels"
                     android:layout_width="match_parent" android:layout_height="50dp"
-                    android:gravity="center" android:text="EXPLORE CHANNELS   ›"
+                    android:gravity="center" android:text="@string/t_explore_channels"
                     android:textColor="#FFFFFF" android:textSize="13sp"
                     android:fontFamily="sans-serif-bold" android:letterSpacing="0.055"
                     android:background="@drawable/bg_premium_pill"
@@ -167,12 +167,12 @@
                 android:layout_marginTop="29dp" android:layout_marginBottom="12dp">
                 <TextView
                     android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="QUICK ACCESS"
+                    android:layout_weight="1" android:text="@string/t_quick_access"
                     android:textColor="#9BA3B2" android:textSize="11sp"
                     android:letterSpacing="0.19" android:fontFamily="sans-serif-medium" />
                 <TextView
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="SHORTCUTS" android:textColor="#606A7B"
+                    android:text="@string/t_shortcuts" android:textColor="#606A7B"
                     android:textSize="9sp" android:letterSpacing="0.12" />
             </LinearLayout>
 
@@ -187,7 +187,7 @@
                     <ImageView android:layout_width="23dp" android:layout_height="23dp"
                         android:src="@drawable/ic_search" android:tint="#F16A83" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Search channels" android:textColor="#F3F4F8"
+                        android:text="@string/t_search_channels" android:textColor="#F3F4F8"
                         android:textSize="13sp" android:fontFamily="sans-serif-medium"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
@@ -200,7 +200,7 @@
                     <ImageView android:layout_width="23dp" android:layout_height="23dp"
                         android:src="@drawable/ic_settings" android:tint="#F16A83" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Preferences" android:textColor="#F3F4F8"
+                        android:text="@string/t_preferences" android:textColor="#F3F4F8"
                         android:textSize="13sp" android:fontFamily="sans-serif-medium"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>

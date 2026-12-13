@@ -47,8 +47,6 @@ public class ChannelListActivity extends AppCompatActivity {
     private ProgressBar   progressBar;
     private View          tvCategoryHeader, emptyState, searchBar;
     private TextView      tvCategoryHeaderText;
-    private LinearLayout  playlistChips;
-    private View          playlistBar;
 
     private GroupAdapter   groupAdapter;
     private ChannelAdapter channelAdapter;
@@ -79,8 +77,6 @@ public class ChannelListActivity extends AppCompatActivity {
         tvCategoryHeaderText = findViewById(R.id.tvCategoryHeaderText);
         emptyState           = findViewById(R.id.emptyState);
         searchBar            = findViewById(R.id.searchBar);
-        playlistChips        = findViewById(R.id.playlistChips);
-        playlistBar          = findViewById(R.id.playlistBar);
 
         rvGroups.setLayoutManager(new LinearLayoutManager(this));
         rvChannels.setLayoutManager(new LinearLayoutManager(this));
@@ -141,68 +137,6 @@ public class ChannelListActivity extends AppCompatActivity {
         return AppPrefs.get(this).getActiveProviders();
     }
 
-    /** Chip row: [All] + one chip per playlist. Chips switch playlists on/off (multi-select). */
-    private void buildPlaylistChips() {
-        try { buildPlaylistChipsInternal(); } catch (Exception e) { playlistBar.setVisibility(View.GONE); }
-    }
-
-    private void buildPlaylistChipsInternal() {
-        AppPrefs prefs = AppPrefs.get(this);
-        List<Provider> all = prefs.getProviders();
-        playlistChips.removeAllViews();
-        if (all.size() < 2) { playlistBar.setVisibility(View.GONE); return; }
-        playlistBar.setVisibility(View.VISIBLE);
-
-        List<Long> active = prefs.getActiveProviderIds();
-        addChip("All (" + all.size() + ")", active.size() == all.size(), () -> {
-            prefs.setAllProvidersActive();
-            reloadForPlaylistChange();
-        });
-        for (Provider p : all) {
-            boolean sel = active.contains(p.getId());
-            addChip((p.getName() == null || p.getName().isEmpty()) ? String.valueOf(p.getDisplayUrl()) : p.getName(), sel, () -> {
-                if (!prefs.setProviderActive(p.getId(), !sel)) {
-                    Toast.makeText(this, "At least one playlist must stay active", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                reloadForPlaylistChange();
-            });
-        }
-    }
-
-    private void addChip(String label, boolean selected, Runnable onClick) {
-        TextView chip = new TextView(this);
-        chip.setText(label);
-        chip.setMaxLines(1);
-        chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        chip.setMaxWidth((int) (200 * getResources().getDisplayMetrics().density));
-        chip.setTextSize(13);
-        chip.setTextColor(selected ? 0xFFFFFFFF : 0xFFB5BCCB);
-        chip.setTypeface(chip.getTypeface(), selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        ThemeManager.Palette pal = ThemeManager.get(this);
-        android.graphics.drawable.GradientDrawable cbg = new android.graphics.drawable.GradientDrawable();
-        cbg.setCornerRadius(24 * getResources().getDisplayMetrics().density);
-        cbg.setColor(selected ? pal.accent : pal.card);
-        chip.setBackground(cbg);
-        chip.setFocusable(true);
-        int h = (int) (16 * getResources().getDisplayMetrics().density);
-        int v = (int) (8 * getResources().getDisplayMetrics().density);
-        chip.setPadding(h, v, h, v);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMarginEnd((int) (8 * getResources().getDisplayMetrics().density));
-        chip.setLayoutParams(lp);
-        chip.setOnClickListener(x -> onClick.run());
-        playlistChips.addView(chip);
-    }
-
-    private void reloadForPlaylistChange() {
-        currentGroup = null;
-        allChannels = new ArrayList<>();
-        searchBar.setVisibility(View.GONE);
-        loadChannels();
-    }
-
     /** Fetch one playlist (cache first unless auto-reload is on). Runs on a worker thread. */
     private List<Channel> fetchProviderChannels(Provider provider, boolean autoReload) throws Exception {
         if (autoReload) {
@@ -231,7 +165,6 @@ public class ChannelListActivity extends AppCompatActivity {
     }
 
     private void loadChannels() {
-        buildPlaylistChips();
         final List<Provider> providers = selectedProviders();
         if (providers.isEmpty()) { showEmpty(); return; }
 
@@ -353,6 +286,7 @@ public class ChannelListActivity extends AppCompatActivity {
     }
 
     private void openPlayer(Channel channel) {
+        com.nex.player.ssk.player.PlaybackQueue.set(channelAdapter.getItems());
         startActivity(new Intent(this, PlayerActivity.class)
                 .putExtra(PlayerActivity.EXTRA_CHANNEL, channel));
     }

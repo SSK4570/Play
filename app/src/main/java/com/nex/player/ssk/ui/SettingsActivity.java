@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -23,9 +25,11 @@ import com.nex.player.ssk.R;
 import com.nex.player.ssk.provider.AddProviderActivity;
 import com.nex.player.ssk.provider.ChannelCache;
 
+import java.util.ArrayList;
 import java.util.List;
 import com.nex.player.ssk.utils.AppPrefs;
 import com.nex.player.ssk.utils.ThemeManager;
+import com.nex.player.ssk.utils.LanguageManager;
 import com.nex.player.ssk.utils.Provider;
 import com.nex.player.ssk.utils.TvUtil;
 
@@ -210,6 +214,7 @@ public class SettingsActivity extends AppCompatActivity {
     // ── Visual Style ────────────────────────────────────────────────────────
     private void setupVisualStyle() {
         findViewById(R.id.rowVisualStyle).setOnClickListener(v -> showThemeDialog());
+        setupLanguageRow();
         updateThemeSubtitle();
     }
 
@@ -221,6 +226,134 @@ public class SettingsActivity extends AppCompatActivity {
             case AppPrefs.THEME_DARK_PURPLE: sub.setText("Dark & Purple"); break;
             case AppPrefs.THEME_DARK_BLUE:   sub.setText("Dark & Blue");   break;
         }
+    }
+
+    // ── Language ─────────────────────────────────────────────────────────────
+
+    private void setupLanguageRow() {
+        View row = findViewById(R.id.rowLanguage);
+        ThemeManager.Palette p = ThemeManager.get(this);
+        View themeRow = findViewById(R.id.rowVisualStyle);
+        if (themeRow.getBackground() != null && themeRow.getBackground().getConstantState() != null)
+            row.setBackground(themeRow.getBackground().getConstantState().newDrawable().mutate());
+        TextView sub = findViewById(R.id.tvLanguageSubtitle);
+        sub.setText(LanguageManager.displayName(AppPrefs.get(this).getLanguage()));
+        sub.setTextColor(p.accent);
+        if (TvUtil.isTv(this)) TvUtil.focusify(p.accent, 12, false, row);
+        else if (android.os.Build.VERSION.SDK_INT >= 23) row.setForeground(ThemeManager.accentRipple(p.accent));
+        row.setOnClickListener(v -> showLanguageDialog());
+    }
+
+    /** Searchable list of every language. English stays selected until the user picks another one. */
+    private void showLanguageDialog() {
+        final ThemeManager.Palette p = ThemeManager.get(this);
+        final float d = getResources().getDisplayMetrics().density;
+        final String current = AppPrefs.get(this).getLanguage();
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding((int) (18 * d), (int) (18 * d), (int) (18 * d), (int) (10 * d));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(p.card); bg.setCornerRadius(20 * d);
+        root.setBackground(bg);
+
+        TextView title = new TextView(this);
+        title.setText(R.string.t_language);
+        title.setTextColor(android.graphics.Color.WHITE);
+        title.setTextSize(19);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        root.addView(title);
+
+        final android.widget.EditText search = new android.widget.EditText(this);
+        search.setHint(R.string.t_search_language);
+        search.setHintTextColor(p.muted);
+        search.setTextColor(android.graphics.Color.WHITE);
+        search.setSingleLine(true);
+        search.setTextSize(15);
+        search.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+        android.graphics.drawable.GradientDrawable sbg = new android.graphics.drawable.GradientDrawable();
+        sbg.setColor(androidx.core.graphics.ColorUtils.blendARGB(p.card, android.graphics.Color.WHITE, 0.12f));
+        sbg.setCornerRadius(14 * d);
+        search.setBackground(sbg);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = (int) (12 * d); slp.bottomMargin = (int) (8 * d);
+        root.addView(search, slp);
+
+        final TextView none = new TextView(this);
+        none.setText(R.string.t_no_language);
+        none.setTextColor(p.muted);
+        none.setPadding((int) (6 * d), (int) (14 * d), 0, 0);
+        none.setVisibility(View.GONE);
+        root.addView(none);
+
+        final android.widget.ListView list = new android.widget.ListView(this);
+        list.setDivider(null);
+        list.setSelector(ThemeManager.accentRipple(p.accent));
+        root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        final List<LanguageManager.Lang> all = LanguageManager.all();
+        final List<LanguageManager.Lang> shown = new ArrayList<>(all);
+
+        final android.widget.BaseAdapter adapter = new android.widget.BaseAdapter() {
+            @Override public int getCount() { return shown.size(); }
+            @Override public Object getItem(int i) { return shown.get(i); }
+            @Override public long getItemId(int i) { return i; }
+            @Override public View getView(int i, View convert, ViewGroup parent) {
+                LanguageManager.Lang l = shown.get(i);
+                boolean sel = l.code.equals(current);
+                LinearLayout row = new LinearLayout(SettingsActivity.this);
+                row.setOrientation(LinearLayout.VERTICAL);
+                row.setPadding((int) (8 * d), (int) (10 * d), (int) (8 * d), (int) (10 * d));
+                TextView a = new TextView(SettingsActivity.this);
+                a.setText((sel ? "\u2713  " : "") + l.nativeName);
+                a.setTextSize(16);
+                a.setTextColor(sel ? p.accent : android.graphics.Color.WHITE);
+                a.setTypeface(a.getTypeface(), android.graphics.Typeface.BOLD);
+                TextView b = new TextView(SettingsActivity.this);
+                b.setText(l.translated ? l.englishName
+                        : l.englishName + "  \u2022  " + getString(R.string.t_ui_english));
+                b.setTextSize(12);
+                b.setTextColor(p.muted);
+                row.addView(a); row.addView(b);
+                return row;
+            }
+        };
+        list.setAdapter(adapter);
+
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable e) {
+                String q = e.toString().trim().toLowerCase(java.util.Locale.ROOT);
+                shown.clear();
+                for (LanguageManager.Lang l : all)
+                    if (q.isEmpty() || l.nativeName.toLowerCase(java.util.Locale.ROOT).contains(q)
+                            || l.englishName.toLowerCase(java.util.Locale.ROOT).contains(q)
+                            || l.code.contains(q)) shown.add(l);
+                adapter.notifyDataSetChanged();
+                none.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+            }
+        });
+
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(root);
+        list.setOnItemClickListener((parent, view, pos, id) -> {
+            LanguageManager.Lang l = shown.get(pos);
+            dialog.dismiss();
+            if (l.code.equals(current)) return;
+            AppPrefs.get(this).setLanguage(l.code);
+            LanguageManager.apply(this);            // the screen restarts in the new language
+        });
+        android.view.Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            w.setLayout((int) (dm.widthPixels * (TvUtil.isTv(this) ? 0.5f : 0.92f)), (int) (dm.heightPixels * 0.82f));
+            w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+        dialog.show();
     }
 
     private void showThemeDialog() {

@@ -53,7 +53,7 @@
             android:id="@+id/btnRetry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="RETRY"
+            android:text="@string/t_retry"
             android:textColor="@color/colorPrimary"
             android:textSize="13sp"
             android:textStyle="bold"

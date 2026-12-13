@@ -275,6 +275,15 @@ public class AppPrefs {
         saveActiveIds(ids);
     }
 
+    // ── App language (English until the user picks another one) ───────────
+    private static final String KEY_LANGUAGE = "app_language";
+
+    public String getLanguage() {
+        try { return prefs.getString(KEY_LANGUAGE, LanguageManager.DEFAULT); }
+        catch (ClassCastException e) { return LanguageManager.DEFAULT; }
+    }
+    public void setLanguage(String code) { prefs.edit().putString(KEY_LANGUAGE, code).apply(); }
+
     // ── Player resize mode (0 = Fit, 1 = Fill, 2 = Zoom) ──────────────────
     private static final String KEY_RESIZE_MODE = "player_resize_mode";
 

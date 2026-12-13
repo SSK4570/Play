@@ -10,7 +10,7 @@
         <TextView android:id="@+id/tvGroupName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#F5F6FA" android:textSize="17sp" android:fontFamily="sans-serif-medium" android:ellipsize="end" android:maxLines="1" android:paddingStart="17dp" android:paddingEnd="8dp"/>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
             <TextView android:id="@+id/tvChannelCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F05B78" android:textSize="25sp" android:fontFamily="sans-serif-bold" android:text="0"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="channels" android:textColor="#858C9B" android:textSize="11sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/t_channels" android:textColor="#858C9B" android:textSize="11sp"/>
         </LinearLayout>
         <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="14dp" android:src="@drawable/ic_chevron_right" android:tint="#687184"/>
     </LinearLayout>

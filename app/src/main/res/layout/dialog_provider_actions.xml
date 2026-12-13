@@ -74,7 +74,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Edit"
+            android:text="@string/t_edit"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -106,7 +106,7 @@
             android:id="@+id/tvActivateLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Activate"
+            android:text="@string/t_activate"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:paddingStart="14dp"/>
@@ -136,7 +136,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Reload playlist"
+            android:text="@string/t_reload_playlist"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:paddingStart="14dp"/>
@@ -167,7 +167,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Delete"
+            android:text="@string/t_delete"
             android:textColor="#FF4444"
             android:textSize="15sp"
             android:paddingStart="14dp"/>

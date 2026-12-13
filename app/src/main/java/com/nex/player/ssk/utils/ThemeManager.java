@@ -136,10 +136,12 @@ public final class ThemeManager {
                 CharSequence label = tv.getText();
                 if (label != null) {
                     String value = label.toString().trim();
-                    if (value.equalsIgnoreCase("VISUAL STYLE") || value.equalsIgnoreCase("PLAYER")
-                            || value.equalsIgnoreCase("EPG") || value.equalsIgnoreCase("ABOUT")
-                            || value.equalsIgnoreCase("PROVIDERS") || value.equalsIgnoreCase("PROVIDER")
-                            || value.equalsIgnoreCase("EPG TELEGUIDE")) tv.setTextColor(p.accent);
+                    android.content.Context c = group.getContext();
+                    int[] sectionIds = {R.string.t_visual_style, R.string.t_player, R.string.t_about,
+                            R.string.t_provider, R.string.t_epg_teleguide};
+                    boolean section = value.equalsIgnoreCase("EPG") || value.equalsIgnoreCase("PROVIDERS");
+                    for (int id : sectionIds) if (value.equalsIgnoreCase(c.getString(id))) section = true;
+                    if (section) tv.setTextColor(p.accent);
                 }
             }
             if (child instanceof android.widget.Switch) {

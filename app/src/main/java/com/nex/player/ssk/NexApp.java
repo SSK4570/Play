@@ -14,6 +14,7 @@ public class NexApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.nex.player.ssk.utils.LanguageManager.apply(this);   // English unless the user chose another language
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
             try {

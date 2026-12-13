@@ -31,6 +31,8 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.VH> {
         this.listener = listener;
     }
 
+    public List<Channel> getItems() { return items; }
+
     public void update(List<Channel> newItems) {
         this.items = newItems;
         notifyDataSetChanged();

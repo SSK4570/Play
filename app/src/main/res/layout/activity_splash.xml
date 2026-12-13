@@ -32,7 +32,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="YOUR ENTERTAINMENT HUB"
+            android:text="@string/t_your_entertainment_hub"
             android:textColor="#F04455"
             android:textSize="11sp"
             android:letterSpacing="0.22"
