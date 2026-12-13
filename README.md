@@ -23,7 +23,7 @@ Manage your own M3U/M3U8 playlists, explore channels, and enjoy powerful playbac
 <br/>
 
 [⬇️ DOWNLOAD APK](https://github.com/SSK4570/Play/releases)
-· [🐞 REPORT BUG](https://github.com/SSK4570/Play/issues)
+· [🐞 REPORT BUG](https://nexplayerplus.vercel.app/#report)
 · [⭐ STAR PROJECT](https://github.com/SSK4570/Play)
 
 </div>
@@ -363,7 +363,7 @@ Stream playback may also use request headers supplied by the playlist.
 
 Found a problem or have a suggestion?
 
-[![Report Issue](https://img.shields.io/badge/GITHUB-REPORT%20AN%20ISSUE-E83D5B?style=for-the-badge&logo=github)](https://github.com/SSK4570/Play/issues)
+[![Report Issue](https://img.shields.io/badge/GITHUB-REPORT%20AN%20ISSUE-E83D5B?style=for-the-badge&logo=github)](https://nexplayerplus.vercel.app/#report)
 
 When reporting an issue, include:
 
